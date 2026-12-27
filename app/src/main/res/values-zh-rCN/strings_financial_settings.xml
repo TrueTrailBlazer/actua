@@ -167,6 +167,7 @@
     <string name="fs_status_due">到期</string>
     <string name="fs_status_upcoming">即将到期</string>
     <string name="fs_status_paid">已支付</string>
+    <string name="fs_status_partly_paid">已部分支付</string>
     <string name="fs_status_completed">已完成</string>
     <string name="fs_status_scheduled">已计划</string>
     <string name="fs_no_next_date">没有下一个日期</string>

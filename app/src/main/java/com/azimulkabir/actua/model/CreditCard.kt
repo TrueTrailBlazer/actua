@@ -186,6 +186,13 @@ data class CreditCardCycle(
         val dueDate: DayDate,
     ) {
         val isPaid: Boolean get() = remainingDue == 0L && statementBalance > 0L
+
+        /**
+         * Past its due date with some of it paid. The minimum payment isn't known, so this
+         * is shown as partly paid rather than overdue.
+         */
+        fun isPartlyPaidPastDue(today: DayDate = DayDate.today()): Boolean =
+            dueDate < today && remainingDue > 0L && paymentsSince > 0L
     }
 
     /** Record of a closed credit card billing statement with spend, due, and transaction metrics. */

@@ -294,6 +294,7 @@
     <string name="account_cycle_range">%1$s – %2$s</string>
     <string name="account_cycle_spend">Расходы за период</string>
     <string name="account_statement_due">Срок оплаты выписки</string>
+    <string name="account_statement_remaining">Остаток по выписке</string>
     <string name="account_last_statement">Последняя выписка</string>
     <string name="account_current_cycle">Текущий период</string>
     <string name="account_previous_cycle_spend">Расходы за прошлый период</string>

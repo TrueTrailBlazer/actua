@@ -188,6 +188,7 @@
     <string name="fs_status_due">К оплате</string>
     <string name="fs_status_upcoming">Ожидается</string>
     <string name="fs_status_paid">Оплачено</string>
+    <string name="fs_status_partly_paid">Оплачено частично</string>
     <string name="fs_status_completed">Завершено</string>
     <string name="fs_status_scheduled">Запланировано</string>
     <string name="fs_no_next_date">Следующей даты нет</string>

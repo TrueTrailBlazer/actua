@@ -1806,6 +1806,7 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                     }
                     // The pending payment belongs to the statement that already closed, not to the open cycle.
                     if (statementDue != null) {
+                        val partlyPaid = statementDue.isPartlyPaidPastDue()
                         Text(stringResource(R.string.account_last_statement), style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         closedStatement?.let { closed ->
@@ -1813,7 +1814,8 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(it.cycle.dueSummary(dueDate = statementDue.dueDate), style = MaterialTheme.typography.bodyMedium,
+                        Text(if (partlyPaid) stringResource(R.string.fs_status_partly_paid)
+                            else it.cycle.dueSummary(dueDate = statementDue.dueDate), style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary)
                         if (statementDue.isPaid) {
                             Row(Modifier.fillMaxWidth()) {
@@ -1822,7 +1824,8 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                                     color = MaterialTheme.colorScheme.success)
                             }
                         } else {
-                            DetailAmount(stringResource(R.string.account_statement_due), statementDue.remainingDue, hideDecimals)
+                            DetailAmount(stringResource(if (partlyPaid) R.string.account_statement_remaining
+                                else R.string.account_statement_due), statementDue.remainingDue, hideDecimals)
                             if (onPayStatement != null && !it.closed) {
                                 FilledTonalButton(shape = actuaButtonShape(), onClick = { onPayStatement(statementDue.remainingDue) }, modifier = Modifier.fillMaxWidth()) {
                                     Text(stringResource(R.string.account_pay_statement))

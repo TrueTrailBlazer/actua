@@ -167,6 +167,7 @@
     <string name="fs_status_due">期限</string>
     <string name="fs_status_upcoming">今後の予定</string>
     <string name="fs_status_paid">支払い済み</string>
+    <string name="fs_status_partly_paid">一部支払い済み</string>
     <string name="fs_status_completed">完了</string>
     <string name="fs_status_scheduled">予定済み</string>
     <string name="fs_no_next_date">次の日付なし</string>

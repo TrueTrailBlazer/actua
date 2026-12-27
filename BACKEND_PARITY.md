@@ -544,7 +544,9 @@ lists what was ported, what was only checked by reading, and what is not ported.
   category for the month, as in Actuali
 - Statement-due tracking ported from Actuali: the Bills calendar, reminders, Credit Cards
   row pill and account billing cycle card use the pending statement's remaining due (or
-  Paid) and due date, falling back to the live balance only without statement data
+  Paid) and due date, falling back to the live balance only without statement data. Unlike
+  Actuali, a statement past its due date with some of it paid reads "Partly paid" instead of
+  overdue, because the card's minimum payment isn't known
 - Opt-in Android credit-card payment reminders at 7, 5, 3, and 1 days before
   due for an unpaid statement, with permission handling, stale-work cancellation,
   delivery-time statement validation, and unpaid-first stable due-date sorting

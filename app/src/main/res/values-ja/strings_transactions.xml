@@ -279,6 +279,7 @@
     <string name="account_cycle_range">%1$s – %2$s</string>
     <string name="account_cycle_spend">サイクル内の支出</string>
     <string name="account_statement_due">明細の支払期限</string>
+    <string name="account_statement_remaining">明細の残額</string>
     <string name="account_last_statement">前回の明細</string>
     <string name="account_current_cycle">現在のサイクル</string>
     <string name="account_previous_cycle_spend">前回のサイクルの支出</string>

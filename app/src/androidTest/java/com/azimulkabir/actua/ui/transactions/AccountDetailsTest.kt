@@ -22,8 +22,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.CreditCardConfig
+import com.azimulkabir.actua.model.CreditCardCycle
 import com.azimulkabir.actua.model.CreditCardStatus
 import org.junit.Rule
 import org.junit.Test
@@ -116,6 +118,30 @@ class AccountDetailsTest {
             compose.onAllNodesWithText(strings.getString(R.string.account_credit_limit)).fetchSemanticsNodes()
         // Available credit must appear before Credit limit in layout order (top to bottom).
         assert(order[0].boundsInRoot.top < order[1].boundsInRoot.top)
+    }
+
+    @Test
+    fun partlyPaidStatementPastItsDueDateIsNotCalledOverdue() {
+        val account = account("acct-partly-paid")
+        val yesterday = DayDate.today().addingDays(-1)
+        var paidCents by mutableStateOf(2_500L)
+        compose.setContent {
+            MaterialTheme {
+                val due = CreditCardCycle.StatementDue(40_000L, paidCents, 40_000L - paidCents, yesterday)
+                AccountDetails(account, cardStatus(account).copy(statementDues = listOf(due)), "", {},
+                    hideDecimals = false, showSummary = true, showNotes = false)
+            }
+        }
+
+        compose.onNodeWithText(strings.getString(R.string.fs_status_partly_paid)).assertExists()
+        compose.onNodeWithText(strings.getString(R.string.account_statement_remaining)).assertExists()
+        compose.onNodeWithText("Overdue 1d").assertDoesNotExist()
+
+        paidCents = 0L
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Overdue 1d").assertExists()
+        compose.onNodeWithText(strings.getString(R.string.account_statement_due)).assertExists()
     }
 
     /** #1966: in Flat the header's note section reaches the screen edges; in Card it stays inside the margins. */

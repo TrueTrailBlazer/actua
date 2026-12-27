@@ -153,6 +153,7 @@
     <string name="fs_status_due">Due</string>
     <string name="fs_status_upcoming">Upcoming</string>
     <string name="fs_status_paid">Paid</string>
+    <string name="fs_status_partly_paid">Partly paid</string>
     <string name="fs_status_completed">Completed</string>
     <string name="fs_status_scheduled">Scheduled</string>
     <string name="fs_no_next_date">No next date</string>

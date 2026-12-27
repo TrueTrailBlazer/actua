@@ -150,6 +150,7 @@
     <string name="fs_status_due">Pendiente de pago</string>
     <string name="fs_status_upcoming">Próxima</string>
     <string name="fs_status_paid">Pagada</string>
+    <string name="fs_status_partly_paid">Pagada en parte</string>
     <string name="fs_status_completed">Completada</string>
     <string name="fs_status_scheduled">Programada</string>
     <string name="fs_no_next_date">Sin próxima fecha</string>

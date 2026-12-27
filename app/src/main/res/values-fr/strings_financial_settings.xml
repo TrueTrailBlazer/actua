@@ -173,6 +173,7 @@
     <string name="fs_status_due">À échéance</string>
     <string name="fs_status_upcoming">À venir</string>
     <string name="fs_status_paid">Payé</string>
+    <string name="fs_status_partly_paid">Payé en partie</string>
     <string name="fs_status_completed">Terminé</string>
     <string name="fs_status_scheduled">Planifié</string>
     <string name="fs_no_next_date">Aucune prochaine date</string>

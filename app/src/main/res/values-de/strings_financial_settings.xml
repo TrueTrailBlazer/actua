@@ -174,6 +174,7 @@
     <string name="fs_status_due">Fällig</string>
     <string name="fs_status_upcoming">Anstehend</string>
     <string name="fs_status_paid">Bezahlt</string>
+    <string name="fs_status_partly_paid">Teilweise bezahlt</string>
     <string name="fs_status_completed">Abgeschlossen</string>
     <string name="fs_status_scheduled">Geplant</string>
     <string name="fs_no_next_date">Kein nächster Termin</string>
