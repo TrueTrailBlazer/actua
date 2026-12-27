@@ -20,6 +20,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added a "Budget follows month start day" switch under Manage > Dates & schedules, so budget months can run from your payday ([#2373](https://github.com/azimul-kabir/actua/pull/2373))
 - Added a Display size setting under Manage > Appearance that makes all of Actua smaller or larger ([#2377](https://github.com/azimul-kabir/actua/pull/2377))
 - Added "Reset to default" to the dashboard menu in Reports, which brings back Actual’s default cards ([#2414](https://github.com/azimul-kabir/actua/pull/2414))
+- Added a Hide balances tile for Quick Settings, to hide or show balances from any screen ([#2415](https://github.com/azimul-kabir/actua/pull/2415))
 
 ### Changed
 
