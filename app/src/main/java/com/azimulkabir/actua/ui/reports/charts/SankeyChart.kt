@@ -50,6 +50,7 @@ import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.SankeyDiagram
 import com.azimulkabir.actua.model.SankeyDiagramNode
 import com.azimulkabir.actua.model.SankeyNodeRole
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 
 private fun SankeyDiagramNode.shareText() = "${"%.1f".format(share * 100)}%"
@@ -184,7 +185,7 @@ fun SankeyChart(
                 text, labelStyle.copy(fontWeight = FontWeight.SemiBold), overflow = TextOverflow.Ellipsis, maxLines = 1,
                 constraints = Constraints(maxWidth = (barW - 2 * pad).toInt().coerceAtLeast(0)),
             )
-            val labels = remember(diagram, barW, hideDecimals) {
+            val labels = remember(diagram, barW, hideDecimals, BalanceVisibility.hidden) {
                 diagram.nodes.map { node -> fit(node.name) to textMeasurer.measure(detail(node), labelStyle) }
             }
 
