@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.reports
 
 import com.azimulkabir.actua.ui.navigation.usesTwoPanes
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.SidePane
 import com.azimulkabir.actua.ui.components.firstPane
 import com.azimulkabir.actua.ui.components.animatedPaneShare
@@ -2654,7 +2655,7 @@ private fun FullScreenWidget(
     PageBackHandler(enabled = backEnabled, onBack = onBack)
     val isIncomeBreakdown = widget.sourceType == IncomeBreakdown.SOURCE_TYPE
     val rangeOptions = if (isIncomeBreakdown) ReportRange.incomeBreakdownOptions else ReportRange.dashboardOptions
-    val table = remember(widget, hideDecimals) { reportDataTable(widget, { formatMoneyCents(it, hideDecimals) }) }
+    val table = remember(widget, hideDecimals, BalanceVisibility.hidden) { reportDataTable(widget, { formatMoneyCents(it, hideDecimals) }) }
     // The file always carries exact amounts, whatever the display (privacy, hidden decimals) shows.
     val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv"),

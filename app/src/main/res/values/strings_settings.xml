@@ -202,6 +202,7 @@
     <string name="settings_balances_hiding">Hiding masks budget, account and transaction amounts</string>
     <string name="settings_balances_budget_hidden">. Budget: hidden</string>
     <string name="settings_balances_budget_shown">. Budget: shown</string>
+    <string name="settings_balances_tile_note">Tip: the Hide balances tile in Android’s Quick Settings switches this from any screen.</string>
     <string name="settings_section_app_lock">App lock</string>
     <string name="settings_app_lock">Require authentication</string>
     <string name="settings_app_lock_description">Ask for your fingerprint, face or your device PIN, pattern or password to open Actua. Sync and reminders keep working while it is locked.</string>

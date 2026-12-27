@@ -202,6 +202,7 @@
     <string name="settings_balances_hiding">非表示にすると、予算、口座、取引の金額が伏せられます</string>
     <string name="settings_balances_budget_hidden">。予算: 非表示</string>
     <string name="settings_balances_budget_shown">。予算: 表示</string>
+    <string name="settings_balances_tile_note">ヒント: Android のクイック設定にある「残高を非表示」タイルを使うと、どの画面からでも切り替えられます。</string>
     <string name="settings_section_app_lock">アプリロック</string>
     <string name="settings_app_lock">認証を必須にする</string>
     <string name="settings_app_lock_description">Actuaを開くときに、指紋、顔、またはデバイスのPIN・パターン・パスワードを求めます。ロック中も同期とリマインダーは動作し続けます。</string>

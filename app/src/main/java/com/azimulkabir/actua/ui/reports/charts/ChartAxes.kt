@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.NumberDisplay
 import com.azimulkabir.actua.ui.components.currencyInputPrefix
@@ -191,7 +192,7 @@ fun rememberChartValueAxis(
     textMeasurer: TextMeasurer = rememberTextMeasurer(),
     formatLabel: (Long) -> String = { formatCompactMoney(it) },
 ): ChartValueAxisMeasurements {
-    return remember(gridlines, textStyle, textMeasurer) {
+    return remember(gridlines, textStyle, textMeasurer, BalanceVisibility.hidden) {
         val measured = gridlines.map { value ->
             value to textMeasurer.measure(
                 text = formatLabel(value),

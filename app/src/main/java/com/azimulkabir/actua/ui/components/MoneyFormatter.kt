@@ -1,12 +1,16 @@
 package com.azimulkabir.actua.ui.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
 import kotlin.math.absoluteValue
 
 object BalanceVisibility {
-    @Volatile var hidden: Boolean = false
+    /** Compose state, so amounts already on screen are redrawn when the Quick Settings tile flips it. */
+    var hidden: Boolean by mutableStateOf(false)
 }
 
 object CurrencyDisplay {

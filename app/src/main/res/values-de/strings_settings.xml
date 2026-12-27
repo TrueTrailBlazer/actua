@@ -202,6 +202,7 @@
     <string name="settings_balances_hiding">Beim Ausblenden werden Beträge von Budget, Konten und Transaktionen verdeckt</string>
     <string name="settings_balances_budget_hidden">. Budget: ausgeblendet</string>
     <string name="settings_balances_budget_shown">. Budget: angezeigt</string>
+    <string name="settings_balances_tile_note">Tipp: Mit der Kachel „Salden ausblenden“ in den Android-Schnelleinstellungen schaltest du das auf jedem Bildschirm um.</string>
     <string name="settings_section_app_lock">App-Sperre</string>
     <string name="settings_app_lock">Authentifizierung verlangen</string>
     <string name="settings_app_lock_description">Zum Öffnen von Actua nach Fingerabdruck, Gesicht oder PIN, Muster oder Passwort deines Geräts fragen. Synchronisierung und Erinnerungen funktionieren weiter, während die App gesperrt ist.</string>
