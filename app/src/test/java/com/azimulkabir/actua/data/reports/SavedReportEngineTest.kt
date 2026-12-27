@@ -457,6 +457,38 @@ class IncomeExpenseTest {
         assertEquals(listOf("1"), w.categories[0].transactionIds)
         assertEquals(300000L to 97500L, w.points.single().primaryCents to w.points.single().secondaryCents)
     }
+
+    private fun periods(rows: List<com.azimulkabir.actua.data.budget.model.ActualTransaction>, preset: String?,
+        monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH) =
+        SavedReportEngine.incomeExpense(rows, com.azimulkabir.actua.model.ReportViewFilter(preset), LocalDate.of(2026, 12, 27),
+            SavedReportEngine.Shared(rows, accounts, groups, monthStart = monthStart))
+
+    @Test fun `month ranges end with the current month`() {
+        val rows = listOf(tx("old", 20250101, 100, "pay"), tx("nov", 20261110, -200, "rent"), tx("dec", 20261220, -300, "rent"))
+        val three = periods(rows, "Last 3 months")
+        assertEquals(listOf("2026-10", "2026-11", "2026-12"), three.points.map { it.period })
+        assertEquals(500L, three.categories[1].spentCents)
+        // An older budget keeps its quiet months.
+        val saved = periods(rows, null)
+        assertEquals(12, saved.points.size)
+        assertEquals("2026-01" to "2026-12", saved.points.first().period to saved.points.last().period)
+        assertEquals(listOf("2026-11"), periods(rows, "Last month").points.map { it.period })
+    }
+
+    @Test fun `months before the first counted transaction are left out`() {
+        // The transfer is not income or spending, so it doesn't bring its month back.
+        val rows = listOf(tx("move", 20260301, -500, null, transferTo = "b"), tx("nov", 20261110, -200, "rent"))
+        assertEquals(listOf("2026-11", "2026-12"), periods(rows, null).points.map { it.period })
+        assertEquals("2026-11-01 – 2026-12-31", periods(rows, null).subtitle)
+        assertEquals(12, periods(emptyList(), null).points.size)
+    }
+
+    @Test fun `month ranges follow the month start day`() {
+        val rows = listOf(tx("old", 20250101, 100, "pay"), tx("dec", 20261226, -300, "rent"))
+        val report = periods(rows, "Last 3 months", MonthStartRule(25))
+        assertEquals("2026-10-25 – 2027-01-24", report.subtitle)
+        assertEquals(3, report.points.size)
+    }
 }
 
 class StackedIntervalPointsTest {

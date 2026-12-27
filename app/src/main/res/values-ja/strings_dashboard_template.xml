@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="report_reset_dashboard">デフォルトに戻す…</string>
+    <string name="report_reset_dashboard_title">ダッシュボードをリセットしますか？</string>
+    <string name="report_reset_dashboard_message">同期しているすべてのデバイスで、「%1$s」のカードがすべて Actual のデフォルトのカードに置き換えられます。保存済みのレポートは残ります。</string>
+    <string name="report_reset_dashboard_confirm">リセット</string>
+    <string name="report_resetting_dashboard">ダッシュボードをリセット中</string>
     <string name="report_export_dashboard">ダッシュボードをエクスポート…</string>
     <string name="report_import_dashboard">ダッシュボードをインポート…</string>
     <string name="report_importing_dashboard">ダッシュボードをインポート中</string>

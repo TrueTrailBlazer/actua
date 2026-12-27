@@ -19,6 +19,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Insights breaks down income by category, payee and more on the Spending tab ([#2365](https://github.com/azimul-kabir/actua/pull/2365))
 - Added a "Budget follows month start day" switch under Manage > Dates & schedules, so budget months can run from your payday ([#2373](https://github.com/azimul-kabir/actua/pull/2373))
 - Added a Display size setting under Manage > Appearance that makes all of Actua smaller or larger ([#2377](https://github.com/azimul-kabir/actua/pull/2377))
+- Added "Reset to default" to the dashboard menu in Reports, which brings back Actual’s default cards ([#2414](https://github.com/azimul-kabir/actua/pull/2414))
 
 ### Changed
 
@@ -61,6 +62,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed amounts sitting slightly too high in balance pills with currency signs such as ৳ ([#2385](https://github.com/azimul-kabir/actua/pull/2385))
 - Redirects from the Actual server are now followed only within the same server address ([#2383](https://github.com/azimul-kabir/actua/pull/2383))
 - Fixed goal icons being smaller or larger than the amounts beside them, also with large text ([#2397](https://github.com/azimul-kabir/actua/pull/2397))
+- Fixed the 3, 6 and 12 month ranges on the Overview reports leaving out the current month, and Income vs expenses showing months from before your first transaction ([#2414](https://github.com/azimul-kabir/actua/pull/2414))
 
 ## [3.3.0] - 2026-12-24
 

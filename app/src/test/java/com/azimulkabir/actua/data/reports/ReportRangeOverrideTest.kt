@@ -49,6 +49,17 @@ class ReportRangeOverrideTest {
         assertEquals(12, dashboard(ReportRange.TWELVE_MONTHS) { it.id == "flow" }.single().points.size)
     }
 
+    @Test fun `a saved report card covers the same months as the other cards`() {
+        val report = SavedReportRow("r", "R", null, null, false, "Last 12 months", "Category", "Net", false, false, true, null,
+            "BarGraph", null, "and", "Monthly", mode = "time")
+        val widget = CoreReportEngine.dashboards(
+            listOf(DashboardPageRow("p", "Page")),
+            widgets = { listOf(DashboardWidgetRow("card", "custom-report", """{"id":"r"}""")) }, transactions = transactions,
+            accounts = accounts, groups = emptyList(), today = today, savedReports = listOf(report), range = ReportRange.THREE_MONTHS,
+        ).single().widgets.single()
+        assertEquals(listOf("2026-04", "2026-05", "2026-06"), widget.points.map { it.period })
+    }
+
     @Test fun `year to date starts in january and all time starts at the first transaction`() {
         assertEquals("2026-01", dashboard(ReportRange.YEAR_TO_DATE) { it.id == "flow" }.single().points.first().period)
         assertEquals("2026-01", dashboard(ReportRange.ALL_TIME) { it.id == "flow" }.single().points.first().period)

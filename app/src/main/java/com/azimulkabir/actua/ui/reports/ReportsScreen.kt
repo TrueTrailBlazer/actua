@@ -238,6 +238,7 @@ fun ReportsScreen(
     onCreateDashboardPage: (name: String) -> Unit = {},
     onRenameDashboardPage: (pageId: String, name: String) -> Unit = { _, _ -> },
     onDeleteDashboardPage: (pageId: String) -> Unit = {},
+    onResetDashboardPage: ((pageId: String) -> Unit)? = null,
     onExportReportCsv: ((ReportDataTable, android.net.Uri) -> Unit)? = null,
     onExportDashboard: ((String, android.net.Uri) -> Unit)? = null,
     onImportDashboard: ((android.net.Uri) -> Unit)? = null,
@@ -262,6 +263,7 @@ fun ReportsScreen(
     var showCreatePageDialog by rememberSaveable { mutableStateOf(false) }
     var showRenamePageDialog by rememberSaveable { mutableStateOf(false) }
     var showDeletePageDialog by rememberSaveable { mutableStateOf(false) }
+    var showResetPageDialog by rememberSaveable { mutableStateOf(false) }
     var reportToAddToDashboard by remember { mutableStateOf<SavedReportRow?>(null) }
     var reportToDelete by remember { mutableStateOf<String?>(null) }
     var isCreatingReport by rememberSaveable { mutableStateOf(false) }
@@ -498,6 +500,10 @@ fun ReportsScreen(
                     onCreatePage = { showCreatePageDialog = true },
                     onRenamePage = { showRenamePageDialog = true },
                     onDeletePage = { showDeletePageDialog = true },
+                    // Overview is Actua's own page, and a budget from before pages has one without an id.
+                    onResetPage = if (onResetDashboardPage != null && selected.id != SAVED_PAGE_ID && selected.id.isNotBlank()) ({
+                        showResetPageDialog = true
+                    }) else null,
                     onExportPage = if (onExportDashboard != null && selected.id != SAVED_PAGE_ID) ({
                         exportPageId = selected.id
                         exportDashboard.launch("Actua dashboard.json")
@@ -797,6 +803,31 @@ fun ReportsScreen(
             dismissButton = {
                 TextButton(onClick = { showRenamePageDialog = false }) {
                     Text("Cancel")
+                }
+            },
+        )
+    }
+
+    if (showResetPageDialog && selected != null && onResetDashboardPage != null) {
+        AlertDialog(
+            onDismissRequest = { showResetPageDialog = false },
+            title = { Text(stringResource(R.string.report_reset_dashboard_title)) },
+            text = { Text(stringResource(R.string.report_reset_dashboard_message, selected.name)) },
+            confirmButton = {
+                TextButton(
+                    colors = destructiveTextButtonColors(),
+                    onClick = {
+                        showResetPageDialog = false
+                        onResetDashboardPage(selected.id)
+                    },
+                    modifier = Modifier.testTag("confirmResetPageButton"),
+                ) {
+                    Text(stringResource(R.string.report_reset_dashboard_confirm), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetPageDialog = false }) {
+                    Text(stringResource(android.R.string.cancel))
                 }
             },
         )
@@ -1554,6 +1585,7 @@ private fun DashboardPicker(
     onCreatePage: (() -> Unit)? = null,
     onRenamePage: (() -> Unit)? = null,
     onDeletePage: (() -> Unit)? = null,
+    onResetPage: (() -> Unit)? = null,
     onExportPage: (() -> Unit)? = null,
     onImportPage: (() -> Unit)? = null,
     onShowInsights: (() -> Unit)? = null,
@@ -1608,6 +1640,13 @@ private fun DashboardPicker(
                         text = { Text("Rename page...") },
                         leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                         onClick = { onOpenChange(false); onRenamePage() },
+                    )
+                }
+                if (onResetPage != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.report_reset_dashboard)) },
+                        onClick = { onOpenChange(false); onResetPage() },
+                        modifier = Modifier.testTag("reportsResetPage"),
                     )
                 }
                 if (onExportPage != null) {

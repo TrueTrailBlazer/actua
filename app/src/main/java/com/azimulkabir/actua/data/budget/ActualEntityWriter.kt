@@ -156,11 +156,7 @@ class ActualEntityWriter(
             widgets.forEach { messages += fields("dashboard", it, linkedMapOf("dashboard_page_id" to DEFAULT_DASHBOARD_PAGE_ID)) }
         } else {
             BlankBudgetFactory.DEFAULT_DASHBOARD.forEachIndexed { index, widget ->
-                messages += fields("dashboard", defaultDashboardWidgetId(index), linkedMapOf(
-                    "type" to widget.type, "width" to widget.width, "height" to widget.height,
-                    "x" to widget.x, "y" to widget.y, "meta" to widget.meta, "tombstone" to 0,
-                    "dashboard_page_id" to DEFAULT_DASHBOARD_PAGE_ID,
-                ))
+                messages += defaultWidgetFields(defaultDashboardWidgetId(index), widget, DEFAULT_DASHBOARD_PAGE_ID)
             }
         }
         persist(messages)
@@ -878,6 +874,28 @@ class ActualEntityWriter(
         }
         persist(messages)
     }
+
+    /**
+     * Actual's `dashboard-reset`: replaces the page's own cards with the default dashboard, in one batch.
+     * The page keeps its id, name and position, and saved custom reports are not deleted.
+     */
+    @Synchronized
+    fun resetDashboardPage(id: String) {
+        require(database.fetchDashboardPages().any { it.id == id }) { "Dashboard page no longer exists" }
+        val messages = mutableListOf<CrdtMessage>()
+        database.fetchDashboardWidgets(id, adoptOrphans = false).forEach {
+            messages += fields("dashboard", it.id, linkedMapOf("tombstone" to 1))
+        }
+        BlankBudgetFactory.DEFAULT_DASHBOARD.forEach { messages += defaultWidgetFields(idFactory(), it, id) }
+        persist(messages)
+    }
+
+    private fun defaultWidgetFields(id: String, widget: BlankBudgetFactory.DashboardWidget, pageId: String) =
+        fields("dashboard", id, linkedMapOf(
+            "type" to widget.type, "width" to widget.width, "height" to widget.height,
+            "x" to widget.x, "y" to widget.y, "meta" to widget.meta, "tombstone" to 0,
+            "dashboard_page_id" to pageId,
+        ))
 
     /**
      * The synced `prefs/budgetName` message Actual's `savePrefs` sends when a budget is renamed, so other

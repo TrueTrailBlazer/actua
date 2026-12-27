@@ -43,6 +43,7 @@ Actua: `ActualBudgetDatabase.fetchDashboardPages` / `fetchDashboardWidgets`
 | --- | --- | --- | --- |
 | Live pages (`tombstone = 0`), opened at the first page | `q('dashboard_pages')` ordered by `sort_order, id` (upcoming release, [actual#9278](https://github.com/actualbudget/actual/pull/9278)), redirect to `pages[0]` | `ORDER BY sort_order, id` when the column exists, otherwise `rowid`; first page selected. A new page gets the last `sort_order` plus 16384 | Match (#1795) |
 | Widgets whose page does not exist locally (the seeded page has a different id on each device) | shown on the first page | `fetchDashboardWidgets` adopts them onto the first page; deleting a page only deletes its own widgets | Match (#1795) |
+| "Reset to default" on a page | `dashboard-reset`: tombstones the page's widgets and inserts the default ones | `ActualEntityWriter.resetDashboardPage`, the same in one batch; not offered on Actua's own Overview page | Match (#2413) |
 | Widgets belong to their `dashboard_page_id` | `widgets.filter(w => w.dashboard_page_id === id)` | `AND dashboard_page_id = ?` (or `IS NULL` without pages) | Match |
 | Narrow-screen order: `y`, then `x` | mobile layout sort | `ORDER BY y, x, rowid` | Match |
 | `width`/`height` layout | grid layout | single column, one card per widget | **Intentional** (phone layout) |
@@ -387,7 +388,9 @@ Upstream: [`S/custom-spreadsheet.ts`][custom], [`S/filterHiddenItems.ts`][hidden
 (`ActualBudgetDatabase.kt:1449`), `SRE.compute` (`:48`), `RA.includes` (`:88`), `RA.groupTotals` (`:124`).
 Saved reports appear inside dashboard widgets and on Actua's own "Overview" page, which also has an
 Actua-only income-vs-expenses card (`SRE.incomeExpense`, `:305`) and view filters
-(**Intentional**, never synced).
+(**Intentional**, never synced). A viewer's 3, 6 and 12 month ranges end with the current month
+(`SRE.viewerRange`), like those of the other cards; a report's own saved range follows `getLiveRange`.
+Income vs expenses starts no earlier than the first transaction it counts.
 
 | Column / behavior | Actual | Actua | Status |
 | --- | --- | --- | --- |

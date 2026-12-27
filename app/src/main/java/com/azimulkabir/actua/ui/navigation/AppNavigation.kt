@@ -4350,6 +4350,11 @@ private fun NavigationReportsScreen(
                 repository.deleteDashboardPage(pageId)
             }
         },
+        onResetDashboardPage = { pageId ->
+            onMutate(R.string.report_resetting_dashboard) {
+                repository.resetDashboardPage(pageId)
+            }
+        },
         onExportDashboard = { pageId, uri ->
             scope.launch {
                 val exported = repository.withBackgroundOperation {
