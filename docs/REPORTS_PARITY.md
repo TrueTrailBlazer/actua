@@ -192,14 +192,14 @@ Tests: `src/androidTest/.../data/reports/CoreReportEngineTest.cashFlowDropsTrans
 ### Spending (`spending-card`)
 
 Upstream: [`S/spending-spreadsheet.ts#L70-L354`][spending], [`R/spendingAverageRange.ts`][spending-avg],
-`calculateSpendingReportTimeRange` ([`R/reportRanges.ts#L304-L337`][spending-range], [`W/SpendingCard.tsx#L74-L90`][spending-card]).
+`calculateSpendingReportTimeRange` ([`R/reportRanges.ts#L347-L381`][spending-range], [`W/SpendingCard.tsx#L74-L90`][spending-card]).
 Actua: `CRE.spending` (`:884`).
 
 | Setting / behavior | Actual | Actua | Status |
 | --- | --- | --- | --- |
 | Rows: exclude income categories and off-budget accounts only; transfers and uncategorized count | `!categoryIncome && !accountOffBudget` | same | Match |
 | Spent = net of debits and credits (refunds reduce it) | `cumulativeAssets + cumulativeDebts` | `-sum(amount)` | Match |
-| `isLive`, `compare`, `compareTo`, `mode` resolution | `calculateSpendingReportTimeRange` | same branches | Match |
+| `isLive`, `compare`, `compareTo`, `mode` resolution; live cards slide to the current month (since Actual 26.11) | `calculateSpendingReportTimeRange` | same | Match |
 | Current month compares through today's day; days 28–31 collapse into day 28 | `todayDay` index | `currentCutoff`/`comparisonCutoff` | Match |
 | `mode = single-month` | compare vs compareTo | same | Match |
 | `mode = budget`: compare month's budgeted, prorated by day; category/group conditions narrow budgets, unsupported operators keep all | `getSpendingBudgetFilters` | same | Match |
@@ -468,7 +468,7 @@ stays open.
 [cash-flow]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/spreadsheets/cash-flow-spreadsheet.tsx#L19-L70
 [spending]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/spreadsheets/spending-spreadsheet.ts#L70-L354
 [spending-avg]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/spendingAverageRange.ts
-[spending-range]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/reportRanges.ts#L304-L337
+[spending-range]: https://github.com/actualbudget/actual/blob/v26.11.0/packages/desktop-client/src/components/reports/reportRanges.ts#L347-L381
 [spending-card]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/reports/SpendingCard.tsx#L74-L90
 [markdown]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/reports/MarkdownCard.tsx#L100-L151
 [aom]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/spreadsheets/age-of-money-spreadsheet.ts#L407-L573

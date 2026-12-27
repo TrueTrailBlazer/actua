@@ -340,6 +340,52 @@ class SpendingTest {
         assertTrue(travel.current.transactionIds.isEmpty())
     }
 
+    /** One expense on the 5th of each month from September to December 2026, and one late in November. */
+    private val monthlySpending = listOf(
+        tx("sep", "checking", 20260905, -100), tx("oct", "checking", 20261005, -200),
+        tx("nov", "checking", 20261105, -600), tx("nov-late", "checking", 20261128, -5_000),
+        tx("dec", "checking", 20261205, -1_000),
+    )
+
+    private fun december(meta: String, budgeted: (YearMonth) -> Map<String, Long> = { emptyMap() }) =
+        CoreReportEngine.compute(row(meta), monthlySpending, context, budgetedByCategory = budgeted,
+            today = LocalDate.of(2026, 12, 27))
+
+    @Test fun `a live single-month card saved in an earlier month slides to the current month`() {
+        val widget = december("""{"mode":"single-month","isLive":true,"compare":"2026-11","compareTo":"2026-10"}""")
+        assertEquals(1_000L, widget.valueCents)
+        assertEquals(600L, widget.comparisonCents)
+        assertEquals(20261227, widget.valueDrillDownQuery?.endDate)
+        assertEquals(20261127, widget.comparisonDrillDownQuery?.endDate)
+    }
+
+    @Test fun `a live single-month card keeps the distance between its saved months`() {
+        val twoApart = december("""{"isLive":true,"compare":"2026-11","compareTo":"2026-09"}""")
+        assertEquals(1_000L, twoApart.valueCents)
+        assertEquals(200L, twoApart.comparisonCents)
+        val noCompareTo = december("""{"isLive":true,"compare":"2026-10"}""")
+        assertEquals(1_000L, noCompareTo.valueCents)
+        assertEquals(600L, noCompareTo.comparisonCents)
+    }
+
+    @Test fun `live budget and average cards use the current month whatever month was saved`() {
+        val budget = december("""{"mode":"budget","isLive":true,"compare":"2026-11","compareTo":"2026-11"}""") {
+            if (it == YearMonth.of(2026, 12)) mapOf("food" to 3_100L) else mapOf("food" to 9_999L)
+        }
+        assertEquals(1_000L, budget.valueCents)
+        assertEquals(2_700L, budget.comparisonCents)
+        val average = december("""{"mode":"average","isLive":true,"compare":"2026-11","compareTo":"2026-11",
+            |"averageRange":{"mode":"last-n-months","months":3}}""".trimMargin())
+        assertEquals(1_000L, average.valueCents)
+        assertEquals(300L, average.comparisonCents)
+    }
+
+    @Test fun `a card that is not live keeps its saved months`() {
+        val widget = december("""{"mode":"single-month","isLive":false,"compare":"2026-11","compareTo":"2026-10"}""")
+        assertEquals(5_600L, widget.valueCents)
+        assertEquals(200L, widget.comparisonCents)
+    }
+
     @Test fun `all-time average range starts from the budget's earliest transaction, not the scoped one`() {
         // Earliest transaction overall is a 2024-01 off-budget opening balance, excluded from the
         // spending scope; on-budget spending only starts 2024-03. All-time average must still divide
