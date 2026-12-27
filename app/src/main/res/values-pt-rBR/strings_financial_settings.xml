@@ -154,6 +154,7 @@
     <string name="fs_status_due">A vencer</string>
     <string name="fs_status_upcoming">Próximo</string>
     <string name="fs_status_paid">Pago</string>
+    <string name="fs_status_partly_paid">Pago em parte</string>
     <string name="fs_status_completed">Concluído</string>
     <string name="fs_status_scheduled">Agendado</string>
     <string name="fs_no_next_date">Sem próxima data</string>

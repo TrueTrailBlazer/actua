@@ -177,7 +177,25 @@ class BillsCalendarEngineTest {
         assertEquals(ScheduleStatus.UPCOMING, upcoming.status)
         assertEquals(-10_000L, upcoming.amountCents)
 
-        assertEquals(ScheduleStatus.MISSED, cardBill(listOf(statement(remaining = 10_000)), DayDate(2026, 4, 10)).status)
+        assertEquals(ScheduleStatus.MISSED, cardBill(listOf(statement(remaining = 25_000)), DayDate(2026, 4, 10)).status)
+    }
+
+    @Test fun partlyPaidCardBillIsNotOverdueAfterItsDueDate() {
+        val today = DayDate(2026, 4, 10)
+        val bill = cardBill(listOf(statement(remaining = 10_000)), today)
+        assertEquals(ScheduleStatus.DUE, bill.status)
+        assertTrue(bill.isPartlyPaid)
+        assertEquals(-10_000L, bill.amountCents)
+
+        val summary = BillsCalendarEngine.summarize(listOf(bill))
+        assertEquals(0L, summary.overdueCents)
+        assertEquals(10_000L, summary.upcomingCents)
+        assertTrue(BillsCalendarEngine.filter(listOf(bill), BillFilter.OVERDUE, null).isEmpty())
+        assertEquals(listOf(bill), BillsCalendarEngine.filter(listOf(bill), BillFilter.UPCOMING, null))
+
+        val next = requireNotNull(nextPayment(listOf(statement(remaining = 10_000)), today))
+        assertEquals(ScheduleStatus.DUE, next.status)
+        assertTrue(next.isPartlyPaid)
     }
 
     @Test fun creditCardBillFallsBackToTheLiveBalanceWithoutStatementData() {
@@ -202,7 +220,7 @@ class BillsCalendarEngineTest {
         assertEquals(ScheduleStatus.UPCOMING, upcoming.status)
         assertEquals(ScheduleStatus.DUE, nextPayment(listOf(statement(remaining = 10_000)), DayDate(2026, 4, 9))?.status)
 
-        val overdue = requireNotNull(nextPayment(listOf(statement(remaining = 10_000)), DayDate(2026, 4, 12)))
+        val overdue = requireNotNull(nextPayment(listOf(statement(remaining = 25_000)), DayDate(2026, 4, 12)))
         assertEquals(DayDate(2026, 4, 9), overdue.date)
         assertEquals(ScheduleStatus.MISSED, overdue.status)
 

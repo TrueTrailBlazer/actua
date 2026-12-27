@@ -288,6 +288,7 @@
     <string name="account_cycle_range">%1$s – %2$s</string>
     <string name="account_cycle_spend">Gastos del ciclo</string>
     <string name="account_statement_due">Vencimiento del estado de cuenta</string>
+    <string name="account_statement_remaining">Saldo restante del estado de cuenta</string>
     <string name="account_last_statement">Último estado de cuenta</string>
     <string name="account_current_cycle">Ciclo actual</string>
     <string name="account_previous_cycle_spend">Gastos del ciclo anterior</string>

@@ -208,6 +208,16 @@ class CreditCardCycleTest {
         assertEquals(first, CreditCardCycle.pendingStatementDue(dues, DayDate(2026, 4, 10)))
     }
 
+    @Test fun aStatementIsPartlyPaidOnlyPastItsDueDateWithSomePaymentAndSomeLeft() {
+        val dueDate = DayDate(2026, 10, 29)
+        val after = DayDate(2026, 10, 30)
+
+        assertTrue(due(dueDate, remaining = 20_000L).isPartlyPaidPastDue(after))
+        assertFalse(due(dueDate, remaining = 20_000L).isPartlyPaidPastDue(dueDate))
+        assertFalse(due(dueDate, remaining = 25_000L).isPartlyPaidPastDue(after))
+        assertFalse(due(dueDate, remaining = 0L).isPartlyPaidPastDue(after))
+    }
+
     @Test fun pendingStatementDueKeepsPaidStatementAfterItsDeadline() {
         val paidStatement = due(DayDate(2026, 10, 29), remaining = 0L)
         val today = DayDate(2026, 11, 5)

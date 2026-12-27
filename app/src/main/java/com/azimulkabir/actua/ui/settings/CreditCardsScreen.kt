@@ -162,6 +162,7 @@ private fun CreditCardRow(
     val days = card.cycle.daysUntilDue(dueDate = statementDue?.dueDate)
     val urgency = when {
         isSettled -> MaterialTheme.colorScheme.success
+        statementDue?.isPartlyPaidPastDue() == true -> MaterialTheme.colorScheme.warning
         days <= 3 -> MaterialTheme.colorScheme.error
         days <= 7 -> MaterialTheme.colorScheme.warning
         else -> Color(0xFFF9A825)
@@ -255,8 +256,11 @@ private fun duePillText(
     short: Boolean,
 ): String {
     if (isSettled) return stringResource(R.string.fs_status_paid)
-    val summary = if (short) dueShortLabel(cycle, days, statementDue?.dueDate)
-        else dueLongLabel(cycle, days, statementDue?.dueDate)
+    val summary = when {
+        statementDue?.isPartlyPaidPastDue() == true -> stringResource(R.string.fs_status_partly_paid)
+        short -> dueShortLabel(cycle, days, statementDue?.dueDate)
+        else -> dueLongLabel(cycle, days, statementDue?.dueDate)
+    }
     return statementDue?.let {
         CreditCardCycle.duePillText(formatMoneyCents(it.remainingDue, hideDecimals), summary, it.remainingDue)
     } ?: summary

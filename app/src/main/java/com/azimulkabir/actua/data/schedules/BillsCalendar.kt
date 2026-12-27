@@ -19,6 +19,8 @@ data class BillCalendarItem(
     val isCurrentOccurrence: Boolean = false,
     val isRecurring: Boolean = false,
     val isCreditCard: Boolean = false,
+    /** A card statement past its due date that was paid in part; its status is DUE, not MISSED. */
+    val isPartlyPaid: Boolean = false,
 )
 
 data class BillsMonthSummary(
@@ -99,7 +101,7 @@ object BillsCalendarEngine {
                 else -> statementDue.remainingDue
             }
             val paid = if (statementDue != null) statementDue.remainingDue == 0L else owed == 0L
-            cardItem(card, due, owed, paid, today)
+            cardItem(card, due, owed, paid, today, statementDue?.isPartlyPaidPastDue(today) == true)
         }
     }.sortedBy(BillCalendarItem::date)
 
@@ -112,14 +114,18 @@ object BillsCalendarEngine {
             val dues = card.statementDues.orEmpty()
             val unpaid = dues.firstOrNull { today <= it.dueDate && it.remainingDue > 0 }
                 ?: dues.firstOrNull { it.remainingDue > 0 }
-            if (unpaid != null) return@mapNotNull cardItem(card, unpaid.dueDate, unpaid.remainingDue, false, today)
+            if (unpaid != null) return@mapNotNull cardItem(
+                card, unpaid.dueDate, unpaid.remainingDue, false, today, unpaid.isPartlyPaidPastDue(today),
+            )
             val due = card.cycle.upcomingDueDate(today)
             // Nothing is left to pay on that statement, so what the card owes now falls due later.
             if (card.balanceCents >= 0 || dues.any { it.dueDate == due }) return@mapNotNull null
             cardItem(card, due, -card.balanceCents, false, today)
         }.sortedWith(compareBy(BillCalendarItem::date, BillCalendarItem::title))
 
-    private fun cardItem(card: CreditCardStatus, due: DayDate, owed: Long, paid: Boolean, today: DayDate) =
+    private fun cardItem(
+        card: CreditCardStatus, due: DayDate, owed: Long, paid: Boolean, today: DayDate, partlyPaid: Boolean = false,
+    ) =
         BillCalendarItem(
             id = "cc_${card.accountId}_${due.yyyymmdd}",
             date = due,
@@ -129,11 +135,13 @@ object BillsCalendarEngine {
             accountName = card.accountName,
             status = when {
                 paid -> ScheduleStatus.PAID
+                partlyPaid -> ScheduleStatus.DUE
                 due < today -> ScheduleStatus.MISSED
                 due == today -> ScheduleStatus.DUE
                 else -> ScheduleStatus.UPCOMING
             },
             isCreditCard = true,
+            isPartlyPaid = partlyPaid,
         )
 
     fun summarize(items: List<BillCalendarItem>): BillsMonthSummary {

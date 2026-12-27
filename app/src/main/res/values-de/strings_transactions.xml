@@ -284,6 +284,7 @@
     <string name="account_cycle_range">%1$s – %2$s</string>
     <string name="account_cycle_spend">Zyklusausgaben</string>
     <string name="account_statement_due">Abrechnung fällig</string>
+    <string name="account_statement_remaining">Restbetrag der Abrechnung</string>
     <string name="account_last_statement">Letzte Abrechnung</string>
     <string name="account_current_cycle">Aktueller Zyklus</string>
     <string name="account_previous_cycle_spend">Ausgaben des vorherigen Zyklus</string>

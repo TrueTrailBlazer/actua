@@ -279,6 +279,7 @@
     <string name="account_cycle_range">%1$s – %2$s</string>
     <string name="account_cycle_spend">周期支出</string>
     <string name="account_statement_due">账单到期</string>
+    <string name="account_statement_remaining">账单剩余金额</string>
     <string name="account_last_statement">上期账单</string>
     <string name="account_current_cycle">当前周期</string>
     <string name="account_previous_cycle_spend">上一周期支出</string>

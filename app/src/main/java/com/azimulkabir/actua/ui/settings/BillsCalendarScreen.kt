@@ -554,6 +554,7 @@ private fun billFilterLabel(option: BillFilter): String = stringResource(
 private fun relativeDueLabel(item: BillCalendarItem, today: DayDate): String {
     if (item.status == ScheduleStatus.PAID) return stringResource(R.string.fs_status_paid)
     if (item.status == ScheduleStatus.COMPLETED) return stringResource(R.string.fs_status_completed)
+    if (item.isPartlyPaid) return stringResource(R.string.fs_status_partly_paid)
     val days = today.daysUntil(item.date)
     return when {
         days < -1 -> pluralStringResource(R.plurals.fs_overdue_by_days, -days, -days)

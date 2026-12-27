@@ -496,10 +496,10 @@ private fun UpcomingSection(bills: List<UpcomingBill>, hideDecimals: Boolean, on
                 when (bill) {
                     is UpcomingBill.Schedule -> UpcomingRow(
                         bill.item.title, bill.dueDate, bill.item.accountName, bill.item.status,
-                        bill.item.schedule.postAmount, hideDecimals, onClick)
+                        bill.item.schedule.postAmount, hideDecimals, onClick = onClick)
                     is UpcomingBill.CardPayment -> UpcomingRow(
                         bill.item.title, bill.dueDate, stringResource(R.string.home_credit_card_payment), bill.item.status,
-                        bill.item.amountCents, hideDecimals) { onCardClick(bill.item.title) }
+                        bill.item.amountCents, hideDecimals, bill.item.isPartlyPaid) { onCardClick(bill.item.title) }
                 }
                 if (index != bills.lastIndex) DashboardDivider()
             }
@@ -510,8 +510,9 @@ private fun UpcomingSection(bills: List<UpcomingBill>, hideDecimals: Boolean, on
 
 @Composable
 private fun UpcomingRow(title: String, dueDate: DayDate?, detail: String?, status: ScheduleStatus, amountCents: Long,
-    hideDecimals: Boolean, onClick: () -> Unit) {
+    hideDecimals: Boolean, partlyPaid: Boolean = false, onClick: () -> Unit) {
     val statusColor = scheduleStatusColor(status)
+    val due = if (partlyPaid) stringResource(R.string.fs_status_partly_paid) else dueLabel(dueDate)
     val shownDetail = detail?.takeIf { it.isNotBlank() }
     val expressive = isExpressive()
     DashboardRow(onClick) {
@@ -524,13 +525,13 @@ private fun UpcomingRow(title: String, dueDate: DayDate?, detail: String?, statu
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (expressive) {
                 Row(Modifier.padding(top = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                    DueChip(dueLabel(dueDate), status)
+                    DueChip(due, status)
                     shownDetail?.let {
                         Text(it, Modifier.padding(start = Spacing.sm), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-            } else Text(listOfNotNull(dueLabel(dueDate), shownDetail).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+            } else Text(listOfNotNull(due, shownDetail).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                 color = if (status == ScheduleStatus.MISSED) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
