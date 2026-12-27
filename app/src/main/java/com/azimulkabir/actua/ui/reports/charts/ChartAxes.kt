@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.NumberDisplay
 import com.azimulkabir.actua.ui.components.currencyInputPrefix
@@ -101,7 +102,7 @@ fun ceilToStep(value: Long, step: Long): Long = -Math.floorDiv(-value, step) * s
 
 /**
  * Formats a monetary amount in whole units without minor decimals, respecting the budget's
- * digit grouping, currency symbol, symbol position, and spacing.
+ * digit grouping, currency symbol, symbol position, and spacing. Masked while balances are hidden.
  */
 fun formatCompactMoney(
     cents: Long,
@@ -112,6 +113,7 @@ fun formatCompactMoney(
     numberFormat: String = NumberDisplay.format,
     decimalPlaces: Int = CurrencyDisplay.decimalPlaces,
 ): String {
+    if (BalanceVisibility.hidden) return "••••"
     val magnitude = cents.absoluteValue
     val scale = minorUnitsPerWhole()
     val showsFraction = !hideDecimals && decimalPlaces > 0
