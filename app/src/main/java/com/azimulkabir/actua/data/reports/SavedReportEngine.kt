@@ -15,6 +15,7 @@ import com.azimulkabir.actua.data.rules.RuleValue
 import com.azimulkabir.actua.data.rules.RulesEngine
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportPoint
+import com.azimulkabir.actua.model.ReportRange
 import com.azimulkabir.actua.model.ReportSummary
 import com.azimulkabir.actua.model.ReportSummaryKind
 import com.azimulkabir.actua.model.ReportViewFilter
@@ -87,10 +88,8 @@ object SavedReportEngine {
     ): ReportWidget {
         val aggregator = shared.aggregator
         val weekStart = shared.firstDayOfWeek
-        val (start, end) = dateRange(
-            view.datePreset?.let { row.copy(dateStatic = false, dateRange = it, includeCurrent = false) } ?: row, today, weekStart,
-            shared.earliest, shared.latest, shared.monthStart,
-        )
+        val (start, end) = view.datePreset?.let { viewerRange(row, it, today, shared) }
+            ?: dateRange(row, today, weekStart, shared.earliest, shared.latest, shared.monthStart)
         val selected = row.selectedCategories?.let { runCatching { JSONArray(it) }.getOrNull() }?.let { array ->
             (0 until array.length()).mapNotNull { array.optJSONObject(it)?.optString("id")?.takeIf(String::isNotBlank) }
         }.orEmpty().toSet()
@@ -624,7 +623,8 @@ object SavedReportEngine {
     /**
      * Income vs expenses as Actual's cash flow report defines it: classified by category
      * (income categories vs everything else), transfers and off-budget excluded, refunds net
-     * against their side. Points are (income, expenses as a positive amount).
+     * against their side. Points are (income, expenses as a positive amount). Its month ranges don't
+     * reach back before the first transaction it counts, so a new budget has no empty leading months.
      */
     fun incomeExpense(
         transactions: List<ActualTransaction>,
@@ -633,17 +633,23 @@ object SavedReportEngine {
         shared: Shared,
     ): ReportWidget {
         val preset = view.datePreset ?: "Last 12 months"
-        val (start, end) = dateRange(
+        val (rangeStart, end) = viewerRange(
             SavedReportRow("", "", null, null, false, preset, "Category", "Net", false, false, true, null,
-                "BarGraph", null, "and", "Monthly"), today, shared.firstDayOfWeek, shared.earliest, shared.latest, shared.monthStart,
+                "BarGraph", null, "and", "Monthly"), preset, today, shared,
         )
-        val filter = ReportFilter(
-            startDate = start.toYmd(), endDate = end.toYmd(),
+        val rangeFilter = ReportFilter(
+            startDate = rangeStart.toYmd(), endDate = end.toYmd(),
             accountIds = view.accountIds.takeIf { it.isNotEmpty() },
             categoryGroupIds = view.categoryGroupIds.takeIf { it.isNotEmpty() },
             showOffBudget = view.includeOffBudget, showHiddenCategories = true, balanceType = ReportBalanceType.NET,
         )
-        val included = cashFlowRows(transactions, filter, shared.aggregator)
+        // Rows from before the range count too: a quiet month in an older budget still shows as empty.
+        val start = if (rollingMonths(preset) == null) rangeStart else {
+            cashFlowRows(transactions, rangeFilter.copy(startDate = 0), shared.aggregator).minOfOrNull { it.date }
+                ?.let { bucketStart("Monthly", ymdDate(it), shared.firstDayOfWeek, shared.monthStart) }
+                ?.let { maxOf(rangeStart, it) } ?: rangeStart
+        }
+        val included = cashFlowRows(transactions, rangeFilter.copy(startDate = start.toYmd()), shared.aggregator)
         val (income, expenses) = splitIncomeAndExpenses(included, shared.aggregator)
         val incomeCents = income.sumOf { it.amountCents }
         val expenseCents = -expenses.sumOf { it.amountCents }
@@ -710,6 +716,25 @@ object SavedReportEngine {
         "Net Payment", "netDebts" -> ReportBalanceType.NET_DEBTS
         "Budgeted", "totalBudgeted" -> ReportBalanceType.BUDGETED
         else -> ReportBalanceType.DEBTS
+    }
+
+    /** The months a viewer's "Last N months" preset covers, or null for every other preset. */
+    private fun rollingMonths(preset: String): Int? = ReportRange.entries.firstOrNull { it.preset == preset }?.months
+
+    /**
+     * The range for a [preset] the viewer picked over [row]'s own. "Last N months" is N months ending
+     * with the current one (pay periods with a custom start day), as the 3, 6 and 12 month ranges of the
+     * dashboard cards are; a saved report's own "Last N months" keeps upstream's range in [dateRange].
+     */
+    internal fun viewerRange(
+        row: SavedReportRow, preset: String, today: LocalDate, shared: Shared,
+    ): Pair<LocalDate, LocalDate> {
+        val months = rollingMonths(preset) ?: return dateRange(
+            row.copy(dateStatic = false, dateRange = preset, includeCurrent = false),
+            today, shared.firstDayOfWeek, shared.earliest, shared.latest, shared.monthStart,
+        )
+        val current = HomeSummaryPeriod.containing(today, shared.monthStart)
+        return current.shiftedByMonths(shared.monthStart, 1L - months).start to current.endInclusive
     }
 
     /**

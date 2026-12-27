@@ -115,6 +115,36 @@ class ReportsToolbarTest {
         compose.onNodeWithText("Reports").assertIsDisplayed()
     }
 
+    @Test fun resetIsConfirmedAndNotOfferedOnOverview() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val widget = ReportWidget("note", ReportWidgetKind.MARKDOWN, "Fixture", markdown = "Demo")
+        val pages = listOf(
+            ReportDashboardPage("main", "Main", listOf(widget)), ReportDashboardPage("saved-reports", "Overview", emptyList()),
+        )
+        val reset = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                ReportsScreen(
+                    snapshot = ReportSnapshot(emptyList(), emptyList(), 0, dashboards = pages),
+                    hideDecimalPlaces = false,
+                    onResetDashboardPage = { reset += it },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Main").performClick()
+        compose.onNodeWithTag("reportsResetPage").performClick()
+        compose.onNodeWithText(context.getString(com.azimulkabir.actua.R.string.report_reset_dashboard_message, "Main")).assertIsDisplayed()
+        assertEquals(emptyList<String>(), reset)
+        compose.onNodeWithTag("confirmResetPageButton").performClick()
+        compose.runOnIdle { assertEquals(listOf("main"), reset) }
+
+        compose.onNodeWithText("Main").performClick()
+        compose.onNodeWithText("Overview").performClick()
+        compose.onNodeWithText("Overview").performClick()
+        compose.onNodeWithTag("reportsResetPage").assertDoesNotExist()
+    }
+
     @Test fun savedReportsKeepTheirOwnDateFilters() {
         compose.setContent {
             MaterialTheme {

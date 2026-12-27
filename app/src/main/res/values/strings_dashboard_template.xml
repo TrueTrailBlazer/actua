@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="report_reset_dashboard">Reset to default…</string>
+    <string name="report_reset_dashboard_title">Reset dashboard?</string>
+    <string name="report_reset_dashboard_message">This replaces every card on “%1$s” with Actual’s default cards, on all your synced devices. Your saved reports are kept.</string>
+    <string name="report_reset_dashboard_confirm">Reset</string>
+    <string name="report_resetting_dashboard">Resetting dashboard</string>
     <string name="report_export_dashboard">Export dashboard…</string>
     <string name="report_import_dashboard">Import dashboard…</string>
     <string name="report_importing_dashboard">Importing dashboard</string>

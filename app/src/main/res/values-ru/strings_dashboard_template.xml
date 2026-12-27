@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="report_reset_dashboard">Сбросить к стандартной…</string>
+    <string name="report_reset_dashboard_title">Сбросить панель?</string>
+    <string name="report_reset_dashboard_message">Все карточки на панели «%1$s» будут заменены стандартными карточками Actual на всех синхронизированных устройствах. Сохранённые отчёты останутся.</string>
+    <string name="report_reset_dashboard_confirm">Сбросить</string>
+    <string name="report_resetting_dashboard">Сброс панели</string>
     <string name="report_export_dashboard">Экспортировать панель…</string>
     <string name="report_import_dashboard">Импортировать панель…</string>
     <string name="report_importing_dashboard">Импорт панели</string>

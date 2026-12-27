@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="report_reset_dashboard">Restaurar padrão…</string>
+    <string name="report_reset_dashboard_title">Redefinir o painel?</string>
+    <string name="report_reset_dashboard_message">Todos os cartões de “%1$s” serão substituídos pelos cartões padrão do Actual em todos os seus dispositivos sincronizados. Seus relatórios salvos são mantidos.</string>
+    <string name="report_reset_dashboard_confirm">Redefinir</string>
+    <string name="report_resetting_dashboard">Redefinindo painel</string>
     <string name="report_export_dashboard">Exportar painel…</string>
     <string name="report_import_dashboard">Importar painel…</string>
     <string name="report_importing_dashboard">Importando painel</string>

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="report_reset_dashboard">Restablecer valores predeterminados…</string>
+    <string name="report_reset_dashboard_title">¿Restablecer el panel?</string>
+    <string name="report_reset_dashboard_message">Se reemplazarán todas las tarjetas de «%1$s» por las predeterminadas de Actual en todos tus dispositivos sincronizados. Tus informes guardados se conservan.</string>
+    <string name="report_reset_dashboard_confirm">Restablecer</string>
+    <string name="report_resetting_dashboard">Restableciendo panel</string>
     <string name="report_export_dashboard">Exportar panel…</string>
     <string name="report_import_dashboard">Importar panel…</string>
     <string name="report_importing_dashboard">Importando panel</string>

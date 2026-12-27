@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="report_reset_dashboard">Rétablir les valeurs par défaut…</string>
+    <string name="report_reset_dashboard_title">Réinitialiser le tableau de bord ?</string>
+    <string name="report_reset_dashboard_message">Toutes les cartes de « %1$s » seront remplacées par les cartes par défaut d’Actual sur tous vos appareils synchronisés. Vos rapports enregistrés sont conservés.</string>
+    <string name="report_reset_dashboard_confirm">Réinitialiser</string>
+    <string name="report_resetting_dashboard">Réinitialisation du tableau de bord</string>
     <string name="report_export_dashboard">Exporter le tableau de bord…</string>
     <string name="report_import_dashboard">Importer un tableau de bord…</string>
     <string name="report_importing_dashboard">Importation du tableau de bord</string>

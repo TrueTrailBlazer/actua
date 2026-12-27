@@ -581,7 +581,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
   Cash Flow, Spending, Markdown, Age of Money, Formula, Custom Report, Calendar,
   Crossover, Budget Analysis, Sankey, Balance Forecast, and Monte Carlo cards
   with unknown future widget-type disclosure; budgets created in Actua, and existing Actua-created
-  budgets without a dashboard after syncing, get Actual's default reports dashboard
+  budgets without a dashboard after syncing, get Actual's default reports dashboard; a page can be
+  reset to those default cards, as in Actual
 
 - Native Income Breakdown for the [Actual Budget Tweaks Text widget marker](https://github.com/aelxxs/actual-budget-tweaks/blob/12ffe437b255c3419801ed510ba53fb7e0f1b56c/src/features/workflows/income-breakdown/dashboard.ts).
   Its Sankey shows payee income, net-positive expense categories, spending by group and

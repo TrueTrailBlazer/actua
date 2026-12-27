@@ -109,6 +109,28 @@ class DashboardRepairTest {
         assertEquals(listOf(seeded, one, two), database.fetchDashboardPages().map { it.id })
     }
 
+    @Test fun resettingAPageReplacesOnlyItsOwnCardsWithTheDefaults() = withBudget(clearDashboard = false) { database, file ->
+        val writer = ActualEntityWriter(database)
+        val main = database.fetchDashboardPages().single().id
+        val mine = writer.createDashboardPage("Mine")
+        val custom = writer.addDashboardWidget(mine, "net-worth-card", null)
+        val mainCards = database.fetchDashboardWidgets(main)
+
+        writer.resetDashboardPage(mine)
+
+        val cards = database.fetchDashboardWidgets(mine)
+        assertFalse(custom in cards.map { it.id })
+        assertEquals(
+            BlankBudgetFactory.DEFAULT_DASHBOARD.map { listOf(it.type, it.meta, it.width, it.height, it.x, it.y) }.toSet(),
+            cards.map { listOf(it.type, it.metaJson, it.width, it.height, it.x, it.y) }.toSet(),
+        )
+        assertEquals(BlankBudgetFactory.DEFAULT_DASHBOARD.size, cards.size)
+        assertEquals(mainCards, database.fetchDashboardWidgets(main))
+        assertEquals(listOf(main, mine), database.fetchDashboardPages().map { it.id })
+        assertEquals("Mine", database.fetchDashboardPages().last().name)
+        assertEquals(cards.map { it.id }.toSet() + custom, syncedRows(file).getValue("dashboard"))
+    }
+
     private fun withBudget(clearDashboard: Boolean, block: (ActualBudgetDatabase, File) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = File(context.cacheDir, "dashboard-repair-${UUID.randomUUID()}.sqlite")

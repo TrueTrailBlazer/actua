@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="report_reset_dashboard">Ripristina predefinita…</string>
+    <string name="report_reset_dashboard_title">Ripristinare la dashboard?</string>
+    <string name="report_reset_dashboard_message">Tutte le schede di “%1$s” verranno sostituite con quelle predefinite di Actual su tutti i dispositivi sincronizzati. I report salvati vengono mantenuti.</string>
+    <string name="report_reset_dashboard_confirm">Ripristina</string>
+    <string name="report_resetting_dashboard">Ripristino della dashboard</string>
     <string name="report_export_dashboard">Esporta dashboard…</string>
     <string name="report_import_dashboard">Importa dashboard…</string>
     <string name="report_importing_dashboard">Importazione della dashboard</string>

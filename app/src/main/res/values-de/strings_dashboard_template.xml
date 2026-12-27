@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="report_reset_dashboard">Auf Standard zurücksetzen…</string>
+    <string name="report_reset_dashboard_title">Dashboard zurücksetzen?</string>
+    <string name="report_reset_dashboard_message">Dadurch werden alle Karten auf „%1$s“ durch die Standardkarten von Actual ersetzt, auf allen synchronisierten Geräten. Deine gespeicherten Berichte bleiben erhalten.</string>
+    <string name="report_reset_dashboard_confirm">Zurücksetzen</string>
+    <string name="report_resetting_dashboard">Dashboard wird zurückgesetzt</string>
     <string name="report_export_dashboard">Dashboard exportieren…</string>
     <string name="report_import_dashboard">Dashboard importieren…</string>
     <string name="report_importing_dashboard">Dashboard wird importiert</string>

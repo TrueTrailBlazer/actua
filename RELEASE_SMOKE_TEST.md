@@ -49,6 +49,8 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Make a disposable downloaded budget fail to open (for example, copy in a `db.sqlite` with an unreadable transaction date), relaunch, and verify the budget is still on the device, the "Couldn’t open" banner appears, and its dialog shows the unsynced-change warning. Verify Try again, Restore from backup and Re-download each reopen it, and that Delete asks for confirmation first.
 - [ ] Upgrade over 1.2.0 with a custom HTTP header configured and verify login/sync still succeed with the header.
 - [ ] Create a new budget in Actua, sync, and verify Actual shows its default reports dashboard.
+- [ ] Remove a card from a dashboard page, choose **Reset to default** in the dashboard menu and confirm: Actual's default cards return, other pages and saved reports stay, and Actual shows the same cards after a sync. Overview doesn't offer it.
+- [ ] On Overview, open Income vs expenses and pick 3 months: it ends with the current month, and a new budget shows no months before its first transaction.
 
 ## Budget and category flows
 

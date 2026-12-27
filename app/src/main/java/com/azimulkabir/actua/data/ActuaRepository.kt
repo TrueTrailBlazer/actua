@@ -2470,6 +2470,12 @@ class ActuaRepository(context: Context) {
         return true
     }
 
+    fun resetDashboardPage(pageId: String): Boolean {
+        val entities = actualEntities ?: return false
+        entities.resetDashboardPage(pageId)
+        return true
+    }
+
     fun computeCustomReportPreview(draft: SavedReportRow): com.azimulkabir.actua.model.ReportWidget? {
         val db = actualDatabase ?: return null
         val inputs = reportInputs(db, -1)
