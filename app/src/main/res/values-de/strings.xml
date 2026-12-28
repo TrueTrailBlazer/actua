@@ -35,6 +35,7 @@
     <string name="settings_language_chinese_simplified">简体中文</string>
     <string name="tile_add_transaction">Transaktion</string>
     <string name="tile_add_transaction_description">Transaktion hinzufügen</string>
+    <string name="tile_hide_balances">Salden ausblenden</string>
     <plurals name="transactions_deleted">
         <item quantity="one">%d Buchung gelöscht</item>
         <item quantity="other">%d Buchungen gelöscht</item>

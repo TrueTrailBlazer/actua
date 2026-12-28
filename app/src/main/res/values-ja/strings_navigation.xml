@@ -89,6 +89,7 @@
     <string name="navigation_updating_automatic_holds">自動保留を更新中</string>
     <string name="navigation_change_budget_type">予算タイプを変更</string>
     <string name="navigation_change_budget_months">予算の月を変更</string>
+    <string name="navigation_change_transfer_dates">振替の日付を変更</string>
     <string name="navigation_reopening_account">口座を再開中</string>
     <string name="navigation_closing_account">口座を閉じています</string>
     <string name="navigation_force_closing_account">口座を強制的に閉じています</string>

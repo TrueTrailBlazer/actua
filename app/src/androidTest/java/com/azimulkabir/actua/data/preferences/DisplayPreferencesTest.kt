@@ -50,6 +50,22 @@ class DisplayPreferencesTest {
         assertEquals("nothing after stopping", 2, calls.get())
     }
 
+    @Test fun privacyModeObserverHearsOnlyTheBalancesSetting() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val preferences = DisplayPreferences(instrumentation.targetContext)
+        val heard = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val stop = preferences.observePrivacyMode { heard += it }
+
+        // The tile writes through its own instance.
+        DisplayPreferences(instrumentation.targetContext).privacyMode = "Hide"; instrumentation.waitForIdleSync()
+        preferences.appearance = "Dark"; instrumentation.waitForIdleSync()
+        assertEquals(listOf("Hide"), heard.toList())
+
+        stop()
+        preferences.privacyMode = "Show"; instrumentation.waitForIdleSync()
+        assertEquals("nothing after stopping", listOf("Hide"), heard.toList())
+    }
+
     @Test fun legacyMoreStartPageMigratesToManage() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE)

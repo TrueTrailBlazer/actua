@@ -197,6 +197,9 @@ data class BudgetSelectionItem(
     val name: String,
 )
 
+/** Whether a date edit on one side of a transfer moves the other side too, synced with Actual. */
+internal class TransferDateSync(val enabled: Boolean, val onChange: (Boolean) -> Unit)
+
 @Composable
 internal fun SettingsScreen(
     modifier: Modifier = Modifier,
@@ -210,6 +213,8 @@ internal fun SettingsScreen(
     budgetFollowsMonthStart: Boolean = false,
     /** Null without an open budget, which leaves the switch out. */
     onBudgetFollowsMonthStartChange: ((Boolean) -> Unit)? = null,
+    /** Null without an open budget, which leaves the switch out. */
+    transferDateSync: TransferDateSync? = null,
     holidays: List<Holiday> = emptyList(),
     onHolidaysChange: (List<Holiday>) -> Unit = {},
     greetingFigures: List<GreetingFigure> = emptyList(),
@@ -744,6 +749,15 @@ internal fun SettingsScreen(
                             keepLastTransactionDate,
                             onKeepLastTransactionDateChange,
                         )
+                        if (transferDateSync != null) {
+                            SettingsDivider()
+                            SettingsToggle(
+                                stringResource(R.string.settings_sync_transfer_date),
+                                stringResource(R.string.settings_sync_transfer_date_description),
+                                transferDateSync.enabled,
+                                transferDateSync.onChange,
+                            )
+                        }
                         SettingsDivider()
                         SettingsToggle(
                             stringResource(R.string.settings_show_balance_impact),
@@ -1181,6 +1195,7 @@ internal fun SettingsScreen(
                             onChange = onPrivacyModeChange,
                         )
                     }
+                    SettingsNote(stringResource(R.string.settings_balances_tile_note))
                     SettingsGroup(stringResource(R.string.settings_section_app_lock)) {
                         SettingsToggle(
                             stringResource(R.string.settings_app_lock),

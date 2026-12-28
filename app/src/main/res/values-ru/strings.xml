@@ -35,6 +35,7 @@
     <string name="settings_language_chinese_simplified">简体中文</string>
     <string name="tile_add_transaction">Транзакция</string>
     <string name="tile_add_transaction_description">Добавить транзакцию</string>
+    <string name="tile_hide_balances">Скрыть остатки</string>
     <plurals name="transactions_deleted">
         <item quantity="one">Удалена %d транзакция</item>
         <item quantity="few">Удалены %d транзакции</item>

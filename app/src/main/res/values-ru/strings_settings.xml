@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Ввод 324 даёт 324,00, а не заполнение с копеек</string>
     <string name="settings_keep_last_transaction_date">Сохранять дату последней транзакции</string>
     <string name="settings_keep_last_transaction_date_description">Новые транзакции начинаются с даты последней добавленной, пока вы не закроете приложение</string>
+    <string name="settings_sync_transfer_date">Менять дату на обеих сторонах перевода</string>
+    <string name="settings_sync_transfer_date_description">При изменении даты на одной стороне меняется и другая. Синхронизируется с Actual.</string>
     <string name="settings_show_balance_impact">Показывать влияние на баланс</string>
     <string name="settings_show_balance_impact_description">Кратко показывать, как транзакция изменила баланс категории</string>
     <string name="settings_keep_receipt_photos">Сохранять фото чеков</string>
@@ -202,6 +204,7 @@
     <string name="settings_balances_hiding">Скрытие маскирует суммы бюджета, счетов и транзакций</string>
     <string name="settings_balances_budget_hidden">. Бюджет: скрыты</string>
     <string name="settings_balances_budget_shown">. Бюджет: показаны</string>
+    <string name="settings_balances_tile_note">Совет: плитка «Скрыть остатки» в быстрых настройках Android переключает это с любого экрана.</string>
     <string name="settings_section_app_lock">Блокировка приложения</string>
     <string name="settings_app_lock">Требовать аутентификацию</string>
     <string name="settings_app_lock_description">Запрашивать отпечаток пальца, лицо или PIN-код, графический ключ либо пароль устройства для открытия Actua. Синхронизация и напоминания продолжают работать, пока приложение заблокировано.</string>

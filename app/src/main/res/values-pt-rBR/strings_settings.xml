@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Digite 324 como 324,00 em vez de preencher primeiro os centavos</string>
     <string name="settings_keep_last_transaction_date">Manter a data da última transação</string>
     <string name="settings_keep_last_transaction_date_description">Novas transações começam com a data da última adicionada, até você fechar o app</string>
+    <string name="settings_sync_transfer_date">Alterar a data nos dois lados de uma transferência</string>
+    <string name="settings_sync_transfer_date_description">Alterar a data de um lado também altera a do outro. Sincronizado com o Actual.</string>
     <string name="settings_show_balance_impact">Mostrar impacto no saldo</string>
     <string name="settings_show_balance_impact_description">Mostra brevemente como uma transação alterou o saldo da categoria</string>
     <string name="settings_keep_receipt_photos">Manter fotos de recibos</string>
@@ -202,6 +204,7 @@
     <string name="settings_balances_hiding">Ocultar mascara os valores de orçamento, contas e transações</string>
     <string name="settings_balances_budget_hidden">. Orçamento: ocultos</string>
     <string name="settings_balances_budget_shown">. Orçamento: exibidos</string>
+    <string name="settings_balances_tile_note">Dica: o bloco Ocultar saldos nas Configurações rápidas do Android alterna isso em qualquer tela.</string>
     <string name="settings_section_app_lock">Bloqueio do app</string>
     <string name="settings_app_lock">Exigir autenticação</string>
     <string name="settings_app_lock_description">Peça sua digital, seu rosto ou o PIN, padrão ou senha do dispositivo para abrir o Actua. A sincronização e os lembretes continuam funcionando enquanto ele está bloqueado.</string>

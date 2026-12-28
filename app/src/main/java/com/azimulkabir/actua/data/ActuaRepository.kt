@@ -932,6 +932,14 @@ class ActuaRepository(context: Context) {
         return true
     }
 
+    /** Actual's synced `sync-transfer-date` preference, off by default: a transfer date edit moves both sides. */
+    fun syncTransferDate(): Boolean = actualDatabase?.syncTransferDate() ?: false
+
+    fun setSyncTransferDate(enabled: Boolean): Boolean {
+        actualEntities?.setPreference("sync-transfer-date", enabled.toString()) ?: return false
+        return true
+    }
+
     fun budgetMonthRange(): ClosedRange<java.time.YearMonth>? = actualDatabase?.budgetRange()
 
     /**

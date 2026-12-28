@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">先に小数部から埋めるのではなく、324を324.00として入力します</string>
     <string name="settings_keep_last_transaction_date">直前の取引日を保持</string>
     <string name="settings_keep_last_transaction_date_description">新しい取引は、アプリを閉じるまで、最後に追加した取引の日付から始まります</string>
+    <string name="settings_sync_transfer_date">振替の両側の日付を変更</string>
+    <string name="settings_sync_transfer_date_description">片方の日付を変更すると、もう片方も変更されます。Actual と同期されます。</string>
     <string name="settings_show_balance_impact">残高への影響を表示</string>
     <string name="settings_show_balance_impact_description">取引によってカテゴリの残高がどう変わったかを短く表示します</string>
     <string name="settings_keep_receipt_photos">レシート写真を保持</string>
@@ -202,6 +204,7 @@
     <string name="settings_balances_hiding">非表示にすると、予算、口座、取引の金額が伏せられます</string>
     <string name="settings_balances_budget_hidden">。予算: 非表示</string>
     <string name="settings_balances_budget_shown">。予算: 表示</string>
+    <string name="settings_balances_tile_note">ヒント: Android のクイック設定にある「残高を非表示」タイルを使うと、どの画面からでも切り替えられます。</string>
     <string name="settings_section_app_lock">アプリロック</string>
     <string name="settings_app_lock">認証を必須にする</string>
     <string name="settings_app_lock_description">Actuaを開くときに、指紋、顔、またはデバイスのPIN・パターン・パスワードを求めます。ロック中も同期とリマインダーは動作し続けます。</string>

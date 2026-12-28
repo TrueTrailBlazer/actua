@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">324 als 324,00 eingeben, statt zuerst die Cent zu füllen</string>
     <string name="settings_keep_last_transaction_date">Datum der letzten Transaktion beibehalten</string>
     <string name="settings_keep_last_transaction_date_description">Neue Transaktionen beginnen mit dem Datum der zuletzt hinzugefügten, bis du die App schließt</string>
+    <string name="settings_sync_transfer_date">Datum auf beiden Seiten einer Überweisung ändern</string>
+    <string name="settings_sync_transfer_date_description">Wenn du das Datum auf einer Seite änderst, ändert sich auch die andere. Wird mit Actual synchronisiert.</string>
     <string name="settings_show_balance_impact">Saldoauswirkung anzeigen</string>
     <string name="settings_show_balance_impact_description">Kurz zeigen, wie eine Buchung den Saldo ihrer Kategorie verändert hat</string>
     <string name="settings_keep_receipt_photos">Belegfotos behalten</string>
@@ -202,6 +204,7 @@
     <string name="settings_balances_hiding">Beim Ausblenden werden Beträge von Budget, Konten und Transaktionen verdeckt</string>
     <string name="settings_balances_budget_hidden">. Budget: ausgeblendet</string>
     <string name="settings_balances_budget_shown">. Budget: angezeigt</string>
+    <string name="settings_balances_tile_note">Tipp: Mit der Kachel „Salden ausblenden“ in den Android-Schnelleinstellungen schaltest du das auf jedem Bildschirm um.</string>
     <string name="settings_section_app_lock">App-Sperre</string>
     <string name="settings_app_lock">Authentifizierung verlangen</string>
     <string name="settings_app_lock_description">Zum Öffnen von Actua nach Fingerabdruck, Gesicht oder PIN, Muster oder Passwort deines Geräts fragen. Synchronisierung und Erinnerungen funktionieren weiter, während die App gesperrt ist.</string>

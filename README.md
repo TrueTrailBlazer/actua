@@ -47,7 +47,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 - Dashboards and custom reports, with a full-screen list of the transactions behind each chart
 - Insights: ready-made cash flow, spending, trend and net worth views worked out on your device, plus your own saved reports
 - Category and account icons, shared display settings and the month start day that sync with your budget
-- A customizable Home, home-screen widgets, launcher shortcuts and a Quick Settings tile
+- A customizable Home, home-screen widgets, launcher shortcuts and Quick Settings tiles
 - App lock and encrypted backups to your device, Google Drive or WebDAV
 - Optional cosmetic Supporter extras; budgeting always stays free
 

@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">输入 324 即为 324.00，而不是先填充分</string>
     <string name="settings_keep_last_transaction_date">保留上一笔交易日期</string>
     <string name="settings_keep_last_transaction_date_description">新交易默认使用您添加的上一笔交易的日期，直到您关闭应用</string>
+    <string name="settings_sync_transfer_date">同时更改转账双方的日期</string>
+    <string name="settings_sync_transfer_date_description">更改一方的日期时，另一方也会随之更改。与 Actual 同步。</string>
     <string name="settings_show_balance_impact">显示余额影响</string>
     <string name="settings_show_balance_impact_description">简要显示交易如何改变了其类别的余额</string>
     <string name="settings_keep_receipt_photos">保留收据照片</string>
@@ -202,6 +204,7 @@
     <string name="settings_balances_hiding">隐藏后会遮盖预算、账户和交易金额</string>
     <string name="settings_balances_budget_hidden">。预算：已隐藏</string>
     <string name="settings_balances_budget_shown">。预算：已显示</string>
+    <string name="settings_balances_tile_note">提示：使用 Android 快捷设置中的“隐藏余额”图块，可在任何界面切换此选项。</string>
     <string name="settings_section_app_lock">应用锁</string>
     <string name="settings_app_lock">需要身份验证</string>
     <string name="settings_app_lock_description">打开 Actua 时要求验证指纹、面部或设备的 PIN、图案或密码。锁定期间同步和提醒仍会继续运行。</string>

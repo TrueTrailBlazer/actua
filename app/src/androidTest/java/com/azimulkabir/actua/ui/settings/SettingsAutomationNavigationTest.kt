@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,5 +49,24 @@ class SettingsAutomationNavigationTest {
         composeRule.waitUntil(5_000) { opened == "cards" }
         composeRule.onNodeWithText(strings.getString(R.string.settings_loans)).performScrollTo().performClick()
         composeRule.waitUntil(5_000) { opened == "loans" }
+    }
+
+    @Test
+    fun transferDateSwitchReportsTheNewValue() {
+        val changes = mutableListOf<Boolean>()
+        composeRule.setContent { SettingsScreen(transferDateSync = TransferDateSync(false) { changes += it }) }
+
+        composeRule.onNodeWithText(strings.getString(R.string.settings_page_transactions_accounts)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_sync_transfer_date)).performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(listOf(true), changes) }
+    }
+
+    @Test
+    fun transferDateSwitchIsLeftOutWithoutABudget() {
+        composeRule.setContent { SettingsScreen() }
+
+        composeRule.onNodeWithText(strings.getString(R.string.settings_page_transactions_accounts)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_keep_last_transaction_date)).assertExists()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_sync_transfer_date)).assertDoesNotExist()
     }
 }

@@ -233,6 +233,15 @@ class DisplayPreferences(context: Context) {
         }
         set(value) { preferences.edit().putString(PRIVACY_MODE, value).apply() }
 
+    /** Calls [onChange] whenever [privacyMode] changes, such as from the Quick Settings tile. Returns how to stop. */
+    fun observePrivacyMode(onChange: (String) -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == PRIVACY_MODE) onChange(privacyMode)
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     /** The formats to show with, given the open budget's synced [budget] preferences. */
     fun resolve(budget: BudgetDisplayFormats) = EffectiveDisplayFormats.resolve(
         currencyCode, currencySymbolOnly, currencySymbolPosition, currencySymbolSpacing,
