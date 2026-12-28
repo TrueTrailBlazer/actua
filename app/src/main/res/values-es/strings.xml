@@ -37,6 +37,7 @@
     <string name="settings_language_chinese_simplified">简体中文</string>
     <string name="tile_add_transaction">Transacción</string>
     <string name="tile_add_transaction_description">Añadir transacción</string>
+    <string name="tile_hide_balances">Ocultar saldos</string>
     <plurals name="transactions_deleted">
         <item quantity="one">Se eliminó %d transacción</item>
         <item quantity="many">Se eliminaron %d transacciones</item>

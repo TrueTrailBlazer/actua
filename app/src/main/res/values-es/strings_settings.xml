@@ -191,6 +191,7 @@
 <string name="settings_balances_hiding">Al ocultarlos, se enmascaran los importes del presupuesto, las cuentas y las transacciones</string>
 <string name="settings_balances_budget_hidden">. Presupuesto: ocultos</string>
 <string name="settings_balances_budget_shown">. Presupuesto: visibles</string>
+<string name="settings_balances_tile_note">Consejo: el mosaico Ocultar saldos de los Ajustes rápidos de Android cambia esto desde cualquier pantalla.</string>
 <string name="settings_section_app_lock">Bloqueo de la aplicación</string>
 <string name="settings_app_lock">Requerir autenticación</string>
 <string name="settings_app_lock_description">Solicita tu huella digital, reconocimiento facial o el PIN, patrón o contraseña del dispositivo para abrir Actua. La sincronización y los recordatorios seguirán funcionando mientras esté bloqueado.</string>

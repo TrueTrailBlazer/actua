@@ -202,6 +202,7 @@
     <string name="settings_balances_hiding">Les masquer cache les montants du budget, des comptes et des opérations</string>
     <string name="settings_balances_budget_hidden">. Budget : masqués</string>
     <string name="settings_balances_budget_shown">. Budget : affichés</string>
+    <string name="settings_balances_tile_note">Astuce : la tuile Masquer les soldes des Réglages rapides d’Android change ce réglage depuis n’importe quel écran.</string>
     <string name="settings_section_app_lock">Verrouillage de l’application</string>
     <string name="settings_app_lock">Exiger une authentification</string>
     <string name="settings_app_lock_description">Demande votre empreinte, votre visage ou le code PIN, le schéma ou le mot de passe de votre appareil pour ouvrir Actua. La synchronisation et les rappels continuent de fonctionner pendant le verrouillage.</string>

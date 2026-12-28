@@ -202,6 +202,7 @@
     <string name="settings_balances_hiding">Nasconderli maschera gli importi di budget, conti e transazioni</string>
     <string name="settings_balances_budget_hidden">. Budget: nascosti</string>
     <string name="settings_balances_budget_shown">. Budget: mostrati</string>
+    <string name="settings_balances_tile_note">Suggerimento: il riquadro Nascondi saldi nelle Impostazioni rapide di Android cambia questa opzione da qualsiasi schermata.</string>
     <string name="settings_section_app_lock">Blocco dell’app</string>
     <string name="settings_app_lock">Richiedi l’autenticazione</string>
     <string name="settings_app_lock_description">Chiedi l’impronta, il volto oppure il PIN, la sequenza o la password del dispositivo per aprire Actua. Sincronizzazione e promemoria continuano a funzionare mentre è bloccata.</string>

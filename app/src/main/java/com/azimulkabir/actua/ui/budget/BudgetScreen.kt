@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.budget
 
 import com.azimulkabir.actua.ui.navigation.usesTwoPanes
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.SidePane
 import com.azimulkabir.actua.ui.components.firstPane
 import com.azimulkabir.actua.ui.components.animatedPaneShare
@@ -2869,7 +2870,9 @@ private fun rememberTableLayout(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val typography = MaterialTheme.typography
-    return remember(availableWidth, groups, showSpent, showGroupTotals, hideDecimalPlaces, overview, density, typography) {
+    return remember(
+        availableWidth, groups, showSpent, showGroupTotals, hideDecimalPlaces, BalanceVisibility.hidden, overview, density, typography,
+    ) {
         val amountStyle = typography.bodyMedium.asTableAmount().copy(fontWeight = FontWeight.SemiBold)
         val balanceStyle = amountStyle.copy(fontWeight = FontWeight.Bold)
         // A whole table has many amounts; only the longest can be the widest.
@@ -3320,7 +3323,7 @@ private fun EditBudgetAmountSheet(
         }
     }
     val endpointByLabel = remember(endpointLabels) { endpointLabels.entries.associate { (endpoint, label) -> label to endpoint } }
-    val endpointBalances = remember(endpointLabels, hideDecimalPlaces) {
+    val endpointBalances = remember(endpointLabels, hideDecimalPlaces, BalanceVisibility.hidden) {
         endpointLabels.entries.associate { (endpoint, label) -> label to formatMoneyCents(endpoint.balanceCents, hideDecimalPlaces) }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {

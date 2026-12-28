@@ -1181,6 +1181,7 @@ internal fun SettingsScreen(
                             onChange = onPrivacyModeChange,
                         )
                     }
+                    SettingsNote(stringResource(R.string.settings_balances_tile_note))
                     SettingsGroup(stringResource(R.string.settings_section_app_lock)) {
                         SettingsToggle(
                             stringResource(R.string.settings_app_lock),

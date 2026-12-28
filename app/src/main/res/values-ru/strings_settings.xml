@@ -202,6 +202,7 @@
     <string name="settings_balances_hiding">Скрытие маскирует суммы бюджета, счетов и транзакций</string>
     <string name="settings_balances_budget_hidden">. Бюджет: скрыты</string>
     <string name="settings_balances_budget_shown">. Бюджет: показаны</string>
+    <string name="settings_balances_tile_note">Совет: плитка «Скрыть остатки» в быстрых настройках Android переключает это с любого экрана.</string>
     <string name="settings_section_app_lock">Блокировка приложения</string>
     <string name="settings_app_lock">Требовать аутентификацию</string>
     <string name="settings_app_lock_description">Запрашивать отпечаток пальца, лицо или PIN-код, графический ключ либо пароль устройства для открытия Actua. Синхронизация и напоминания продолжают работать, пока приложение заблокировано.</string>
