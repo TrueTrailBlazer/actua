@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.reports.charts
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -92,6 +93,18 @@ class ChartToolkitTest {
             decimalPlaces = 2,
         )
         assertEquals("$0", formatted)
+    }
+
+    @Test
+    fun formatCompactMoneyIsMaskedWhileBalancesAreHidden() {
+        BalanceVisibility.hidden = true
+        try {
+            assertEquals("••••", formatCompactMoney(123_456L))
+            assertEquals("••••", formatCompactMoney(-123_456L, hideDecimals = false))
+            assertEquals("••••", formatCompactMoney(0L))
+        } finally {
+            BalanceVisibility.hidden = false
+        }
     }
 
     @Test
