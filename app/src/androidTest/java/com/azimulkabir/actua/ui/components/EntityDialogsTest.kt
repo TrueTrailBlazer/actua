@@ -1,11 +1,13 @@
 package com.azimulkabir.actua.ui.components
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
@@ -90,5 +92,45 @@ class EntityDialogsTest {
         compose.onNodeWithText("Move").performClick()
 
         assertEquals("Bills", moved)
+    }
+
+    @Test fun moveCategoryScrollsToTheLastOfManyGroups() {
+        var moved: String? = null
+        compose.setContent {
+            MaterialTheme {
+                MoveCategoryDialog(
+                    categoryName = "Groceries",
+                    groups = (1..40).map { "Group $it" },
+                    currentGroup = "Group 1",
+                    onDismiss = {},
+                    onMove = { moved = it },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Group 40").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithText("Move").assertIsDisplayed().performClick()
+
+        assertEquals("Group 40", moved)
+    }
+
+    @Test fun changeAccountGroupScrollsToTheLastOfManyGroups() {
+        var saved: String? = null
+        compose.setContent {
+            MaterialTheme {
+                ChangeAccountGroupDialog(
+                    accountName = "Checking",
+                    currentGroupId = null,
+                    accountGroups = (1..40).map { ActualAccountGroup("id-$it", "Group $it", it.toDouble()) },
+                    onDismiss = {},
+                    onSave = { saved = it },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Group 40").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithText("Save").assertIsDisplayed().performClick()
+
+        assertEquals("id-40", saved)
     }
 }

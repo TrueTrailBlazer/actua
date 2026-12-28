@@ -67,6 +67,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed the 3, 6 and 12 month ranges on the Overview reports leaving out the current month, and Income vs expenses showing months from before your first transaction ([#2414](https://github.com/azimul-kabir/actua/pull/2414))
 - Fixed live Spending cards on dashboards staying on the month they were saved in ([#2429](https://github.com/azimul-kabir/actua/pull/2429))
 - Fixed chart axis labels in Reports showing amounts while balances are hidden ([#2417](https://github.com/azimul-kabir/actua/pull/2417))
+- Fixed the group list being cut off and not scrolling when moving a category to another group, and when changing an account’s group ([#2434](https://github.com/azimul-kabir/actua/pull/2434))
 
 ## [3.3.0] - 2026-12-24
 
