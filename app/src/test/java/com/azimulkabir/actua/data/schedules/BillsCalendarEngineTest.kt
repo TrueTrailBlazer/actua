@@ -109,6 +109,25 @@ class BillsCalendarEngineTest {
             BillsCalendarEngine.filter(items, BillFilter.ALL, DayDate(2026, 9, 20)).map { it.id })
     }
 
+    @Test fun summaryExcludesIncomeFromExpenseTotals() {
+        val items = listOf(
+            item("bill_future", 11, -25_000, ScheduleStatus.UPCOMING),
+            item("income_future", 24, 168_200, ScheduleStatus.UPCOMING),
+            item("bill_late", 2, -2_000, ScheduleStatus.MISSED),
+            item("income_late", 3, 50_000, ScheduleStatus.MISSED),
+            item("bill_paid", 5, -3_000, ScheduleStatus.PAID),
+            item("income_paid", 6, 100_000, ScheduleStatus.PAID),
+        )
+
+        val summary = BillsCalendarEngine.summarize(items)
+
+        assertEquals(25_000, summary.upcomingCents)
+        assertEquals(2_000, summary.overdueCents)
+        assertEquals(3_000, summary.paidCents)
+        assertEquals(2, summary.clearedCount)
+        assertEquals(6, summary.totalCount)
+    }
+
     @Test fun aWeekendSkippingBillIsDrawnOnTheDayTheWeekendDaysGive() {
         // The 25th skips weekends "before"; Apr 25 2026 is a Saturday, so Actual stores Friday the 24th.
         val salary = schedule(

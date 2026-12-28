@@ -150,10 +150,14 @@ object BillsCalendarEngine {
         var paid = 0L
         var cleared = 0
         items.forEach { item ->
+            val isExpense = item.amountCents < 0
             when (item.status) {
-                ScheduleStatus.PAID, ScheduleStatus.COMPLETED -> { paid += abs(item.amountCents); cleared++ }
-                ScheduleStatus.MISSED -> overdue += abs(item.amountCents)
-                else -> upcoming += abs(item.amountCents)
+                ScheduleStatus.PAID, ScheduleStatus.COMPLETED -> {
+                    if (isExpense) paid += abs(item.amountCents)
+                    cleared++
+                }
+                ScheduleStatus.MISSED -> if (isExpense) overdue += abs(item.amountCents)
+                else -> if (isExpense) upcoming += abs(item.amountCents)
             }
         }
         return BillsMonthSummary(upcoming, overdue, paid, cleared, items.size)

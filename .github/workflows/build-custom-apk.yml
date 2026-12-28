@@ -1,0 +1,76 @@
+name: Build Custom APK
+
+on:
+  push:
+    branches:
+      - custom-bills-fix
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: custom-apk-${{ github.actor }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-custom-apk:
+    name: Build custom release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-android-toolchain
+
+      - name: Run BillsCalendar unit tests
+        run: ./gradlew --no-daemon :app:testPlaystoreDebugUnitTest --tests "com.azimulkabir.actua.data.schedules.BillsCalendarEngineTest"
+
+      - name: Prepare isolated custom app identity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          gradle = Path("app/build.gradle.kts")
+          text = gradle.read_text(encoding="utf-8")
+          old = 'applicationId = "com.azimulkabir.actua"'
+          new = 'applicationId = "com.azimulkabir.actua.custom"'
+          if old not in text:
+              raise SystemExit("Expected production applicationId was not found")
+          text = text.replace(old, new, 1)
+
+          old_sign = 'signingConfig = signingConfigs.getByName("release")'
+          new_sign = 'signingConfig = signingConfigs.getByName("debug")'
+          if text.count(old_sign) != 1:
+              raise SystemExit("Expected the release build type's signing config was not found")
+          text = text.replace(old_sign, new_sign, 1)
+          gradle.write_text(text, encoding="utf-8")
+
+          strings = Path("app/src/main/res/values/strings.xml")
+          text = strings.read_text(encoding="utf-8")
+          app_name = re.compile(r'(<string name="app_name"[^>]*>)Actua(</string>)')
+          if not app_name.search(text):
+              raise SystemExit("Expected production app_name was not found")
+          text = app_name.sub(r'\1Actua Custom\2', text, count=1)
+          text = text.replace("Open Actua to", "Open Actua Custom to")
+          strings.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Build custom release APK (signed with debug key)
+        run: ./gradlew --no-daemon --stacktrace assemblePlaystoreRelease
+
+      - name: Copy APK artifact
+        run: cp "app/build/outputs/apk/playstore/release/app-playstore-release.apk" "Actua-Custom.apk"
+
+      - name: Upload custom APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Actua-Custom-APK
+          path: Actua-Custom.apk
+          if-no-files-found: error
+          retention-days: 14
