@@ -27,7 +27,7 @@ jobs:
       - uses: ./.github/actions/setup-android-toolchain
 
       - name: Run BillsCalendar unit tests
-        run: ./gradlew --no-daemon :app:testPlaystoreDebugUnitTest --tests "com.azimulkabir.actua.data.schedules.BillsCalendarEngineTest"
+        run: ./gradlew --no-daemon --stacktrace :app:testPlaystoreInstrumentedUnitTest --tests "com.azimulkabir.actua.data.schedules.BillsCalendarEngineTest"
 
       - name: Prepare isolated custom app identity
         shell: bash
