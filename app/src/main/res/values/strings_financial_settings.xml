@@ -283,6 +283,8 @@
 
     <!-- Bills calendar. -->
     <string name="fs_bills">Bills</string>
+    <string name="fs_show_calendar">Show calendar</string>
+    <string name="fs_hide_calendar">Hide calendar</string>
     <string name="fs_configure_cards">Configure cards</string>
     <string name="fs_recurring">Recurring</string>
     <string name="fs_card_bills">Card Bills</string>

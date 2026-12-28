@@ -2,8 +2,13 @@ package com.azimulkabir.actua.ui.settings
 
 import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -24,7 +29,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -40,6 +47,7 @@ import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import com.azimulkabir.actua.ui.components.ActuaTopBarButton
+import com.azimulkabir.actua.ui.components.GroupPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,6 +59,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,6 +122,7 @@ fun BillsCalendarScreen(
     var mode by remember { mutableStateOf(BillsTabMode.RECURRING) }
     var filter by remember { mutableStateOf(BillFilter.ALL) }
     var selectedDate by remember { mutableStateOf<DayDate?>(null) }
+    var showCalendar by rememberSaveable { mutableStateOf(true) }
     var actionItem by remember { mutableStateOf<BillCalendarItem?>(null) }
     var pendingDelete by remember { mutableStateOf<BillCalendarItem?>(null) }
     val loadedItems by produceState<List<BillCalendarItem>?>(null, month, mode, refreshKey) {
@@ -132,7 +142,20 @@ fun BillsCalendarScreen(
         onBack = onBack,
         actions = {
             ActuaTopBarButton(
+                onClick = { showCalendar = !showCalendar },
+                position = GroupPosition.First,
+            ) {
+                Icon(
+                    if (showCalendar) Icons.Filled.CalendarMonth else Icons.Outlined.CalendarMonth,
+                    contentDescription = stringResource(
+                        if (showCalendar) R.string.fs_hide_calendar else R.string.fs_show_calendar,
+                    ),
+                    tint = if (showCalendar) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            ActuaTopBarButton(
                 onClick = if (mode == BillsTabMode.RECURRING) onAddSchedule else onConfigureCards,
+                position = GroupPosition.Last,
             ) {
                 Icon(
                     Icons.Outlined.Add,
@@ -178,15 +201,21 @@ fun BillsCalendarScreen(
                 }
             }
 
-            SlidingMonth(month) { shownMonth ->
-                BillsCalendarGrid(
-                    year = shownMonth.year,
-                    month = shownMonth.month,
-                    today = today,
-                    selectedDate = selectedDate,
-                    items = items,
-                    onSelect = { selectedDate = if (selectedDate == it) null else it },
-                )
+            AnimatedVisibility(
+                visible = showCalendar,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                SlidingMonth(month) { shownMonth ->
+                    BillsCalendarGrid(
+                        year = shownMonth.year,
+                        month = shownMonth.month,
+                        today = today,
+                        selectedDate = selectedDate,
+                        items = items,
+                        onSelect = { selectedDate = if (selectedDate == it) null else it },
+                    )
+                }
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
