@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Type 324 as 324.00 instead of filling cents first</string>
     <string name="settings_keep_last_transaction_date">Keep the last transaction date</string>
     <string name="settings_keep_last_transaction_date_description">New transactions start with the date of the last one you added, until you close the app</string>
+    <string name="settings_sync_transfer_date">Change dates on both sides of a transfer</string>
+    <string name="settings_sync_transfer_date_description">Changing the date on one side also changes the other. Synced with Actual.</string>
     <string name="settings_show_balance_impact">Show balance impact</string>
     <string name="settings_show_balance_impact_description">Briefly show how a transaction changed its category balance</string>
     <string name="settings_keep_receipt_photos">Keep receipt photos</string>

@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Ввод 324 даёт 324,00, а не заполнение с копеек</string>
     <string name="settings_keep_last_transaction_date">Сохранять дату последней транзакции</string>
     <string name="settings_keep_last_transaction_date_description">Новые транзакции начинаются с даты последней добавленной, пока вы не закроете приложение</string>
+    <string name="settings_sync_transfer_date">Менять дату на обеих сторонах перевода</string>
+    <string name="settings_sync_transfer_date_description">При изменении даты на одной стороне меняется и другая. Синхронизируется с Actual.</string>
     <string name="settings_show_balance_impact">Показывать влияние на баланс</string>
     <string name="settings_show_balance_impact_description">Кратко показывать, как транзакция изменила баланс категории</string>
     <string name="settings_keep_receipt_photos">Сохранять фото чеков</string>

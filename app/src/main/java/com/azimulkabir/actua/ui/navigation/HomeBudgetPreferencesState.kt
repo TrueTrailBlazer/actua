@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.azimulkabir.actua.data.budget.SyncedSettings
 import com.azimulkabir.actua.data.home.MonthStartRule
+import com.azimulkabir.actua.ui.settings.TransferDateSync
 import com.azimulkabir.actua.data.home.MonthStartSync
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.HolidayCodec
@@ -50,7 +51,7 @@ internal class HomeBudgetPreferencesState(
 }
 
 /**
- * What Dates & schedules shows and changes. One object, because AppNavigation's content lambda captures nearly as many
+ * What Dates & schedules shows and changes, plus the transfer date switch. One object, because AppNavigation's content lambda captures nearly as many
  * values as a JVM method can take (255), and the class fails to load past that.
  */
 internal class DateSettings(
@@ -61,6 +62,8 @@ internal class DateSettings(
     val budgetFollowsMonthStart: Boolean,
     /** Null without an open budget. */
     val onBudgetFollowsMonthStartChange: ((Boolean) -> Unit)?,
+    /** Null without an open budget. */
+    val transferDateSync: TransferDateSync?,
 )
 
 @Composable

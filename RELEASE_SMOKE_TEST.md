@@ -309,6 +309,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Tap an upcoming row and verify Post transaction, Post transaction today, and Skip next scheduled date (recurring) or Mark as completed (one-off) each behave as in Actual after sync.
 - [ ] In the schedule editor, tap Edit as rule, change the rule, close it, and verify you return to the schedule and the change syncs to Actual.
 - [ ] Delete a transfer, and separately change a transfer to an expense, and verify the other account's leg is removed; edit a transfer and verify the other leg's cleared state and date are unchanged; give an on→off-budget transfer a category and verify it is kept after editing and syncing.
+- [ ] Turn on Manage → Transactions & Accounts → Change dates on both sides of a transfer, change the date on each side of a transfer in turn and verify both sides move and match Actual after sync; turn it off and verify only the edited side moves.
 - [ ] Bulk-categorize, duplicate and move the receiving side of a transfer and verify the transfer direction is unchanged.
 - [ ] Add Transaction auto-focuses the amount and advances through the payee/category/account pickers; verify Display options' Hide income group switch hides the income group in Budget, and the category status dot shows in the Plan view.
 - [ ] Check Summary, Net Worth, Cash Flow, Spending and at least one advanced report card against known data.

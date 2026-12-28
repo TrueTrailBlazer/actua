@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Digite 324 como 324,00 em vez de preencher primeiro os centavos</string>
     <string name="settings_keep_last_transaction_date">Manter a data da última transação</string>
     <string name="settings_keep_last_transaction_date_description">Novas transações começam com a data da última adicionada, até você fechar o app</string>
+    <string name="settings_sync_transfer_date">Alterar a data nos dois lados de uma transferência</string>
+    <string name="settings_sync_transfer_date_description">Alterar a data de um lado também altera a do outro. Sincronizado com o Actual.</string>
     <string name="settings_show_balance_impact">Mostrar impacto no saldo</string>
     <string name="settings_show_balance_impact_description">Mostra brevemente como uma transação alterou o saldo da categoria</string>
     <string name="settings_keep_receipt_photos">Manter fotos de recibos</string>
