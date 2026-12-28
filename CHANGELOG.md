@@ -65,6 +65,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Redirects from the Actual server are now followed only within the same server address ([#2383](https://github.com/azimul-kabir/actua/pull/2383))
 - Fixed goal icons being smaller or larger than the amounts beside them, also with large text ([#2397](https://github.com/azimul-kabir/actua/pull/2397))
 - Fixed the 3, 6 and 12 month ranges on the Overview reports leaving out the current month, and Income vs expenses showing months from before your first transaction ([#2414](https://github.com/azimul-kabir/actua/pull/2414))
+- Fixed live Spending cards on dashboards staying on the month they were saved in ([#2429](https://github.com/azimul-kabir/actua/pull/2429))
 - Fixed chart axis labels in Reports showing amounts while balances are hidden ([#2417](https://github.com/azimul-kabir/actua/pull/2417))
 
 ## [3.3.0] - 2026-12-24

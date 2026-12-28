@@ -1491,18 +1491,16 @@ object CoreReportEngine {
         val currentMonth = YearMonth.from(today)
         val isLive = meta?.optBoolean("isLive", true) ?: true
         val mode = meta?.optString("mode", "single-month") ?: "single-month"
-        val storedCompare = month(meta?.optString("compare"))
-        val storedCompareTo = month(meta?.optString("compareTo"))
-        val compare = when {
-            isLive && mode in setOf("budget", "average") -> storedCompare ?: currentMonth
-            isLive && mode == "single-month" && storedCompare != null -> storedCompare
-            isLive -> currentMonth
-            else -> storedCompare ?: currentMonth
-        }
-        val compareTo = when {
-            isLive && mode == "single-month" && storedCompare != null -> storedCompareTo ?: compare.minusMonths(1)
-            isLive && mode !in setOf("budget", "average") -> minOf(storedCompareTo ?: currentMonth.minusMonths(1), currentMonth)
-            else -> storedCompareTo ?: compare.minusMonths(1)
+        val storedCompare = month(meta?.optString("compare")) ?: currentMonth
+        val storedCompareTo = month(meta?.optString("compareTo")) ?: storedCompare.minusMonths(1)
+        // Mirrors PWA's calculateSpendingReportTimeRange (26.11): the saved months of a live card only
+        // record how far apart they are, and the later one always slides to the current month.
+        val (compare, compareTo) = when {
+            !isLive -> storedCompare to storedCompareTo
+            mode in setOf("budget", "average") -> currentMonth to currentMonth
+            storedCompare > storedCompareTo ->
+                currentMonth to currentMonth.minusMonths(ChronoUnit.MONTHS.between(storedCompareTo, storedCompare))
+            else -> currentMonth.minusMonths(ChronoUnit.MONTHS.between(storedCompare, storedCompareTo)) to currentMonth
         }
         val todayDay = today.dayOfMonth
         val currentCutoff = todayDay.takeIf { compare == currentMonth }
