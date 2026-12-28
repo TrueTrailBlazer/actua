@@ -246,6 +246,19 @@
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="false" />
         </service>
 
+        <!-- Quick Settings "Hide balances" switch (#2410). Only System UI can bind it. -->
+        <service
+            android:name=".tile.HideBalancesTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_hide_balances"
+            android:label="@string/tile_hide_balances"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+
         <receiver android:name=".widget.BudgetSnapshotWidgetProvider" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -243,7 +244,7 @@ fun LineChart(
                 thinMonthLabels(labels, plotW - 2 * sample, sample, minSpacingPx = pad).map { it to textMeasurer.measure(labels[it], labelStyle) }
             }
             val forecastText = remember(forecastLabel, textMeasurer, labelStyle) { textMeasurer.measure(forecastLabel, labelStyle) }
-            val lowText = remember(lowValue, lowLabel, textMeasurer, labelStyle) {
+            val lowText = remember(lowValue, lowLabel, textMeasurer, labelStyle, BalanceVisibility.hidden) {
                 lowValue?.let { textMeasurer.measure("$lowLabel ${formatAxis(it)}", labelStyle) }
             }
             val crossText = remember(crossoverLabel, textMeasurer, labelStyle) {

@@ -204,6 +204,7 @@
     <string name="settings_balances_hiding">隐藏后会遮盖预算、账户和交易金额</string>
     <string name="settings_balances_budget_hidden">。预算：已隐藏</string>
     <string name="settings_balances_budget_shown">。预算：已显示</string>
+    <string name="settings_balances_tile_note">提示：使用 Android 快捷设置中的“隐藏余额”图块，可在任何界面切换此选项。</string>
     <string name="settings_section_app_lock">应用锁</string>
     <string name="settings_app_lock">需要身份验证</string>
     <string name="settings_app_lock_description">打开 Actua 时要求验证指纹、面部或设备的 PIN、图案或密码。锁定期间同步和提醒仍会继续运行。</string>

@@ -916,6 +916,11 @@ fun AppNavigation(
     var requestedReportPageId by remember { mutableStateOf<String?>(null) }
     var requestedReportPageRequest by remember { mutableStateOf(0) }
     var privacyMode by settingsPreferenceState.privacyMode
+    DisposableEffect(displayPreferences) {
+        // The tile may have changed it between the first read and this effect.
+        privacyMode = displayPreferences.privacyMode
+        onDispose(displayPreferences.observePrivacyMode { privacyMode = it })
+    }
     var appearance by settingsPreferenceState.appearance
     var useDynamicColor by settingsPreferenceState.useDynamicColor
     var startPage by settingsPreferenceState.startPage

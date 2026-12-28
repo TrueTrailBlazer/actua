@@ -21,6 +21,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added a Display size setting under Manage > Appearance that makes all of Actua smaller or larger ([#2377](https://github.com/azimul-kabir/actua/pull/2377))
 - Added "Reset to default" to the dashboard menu in Reports, which brings back Actual’s default cards ([#2414](https://github.com/azimul-kabir/actua/pull/2414))
 - Added a "Change dates on both sides of a transfer" switch under Manage > Transactions & Accounts, off by default and synced with Actual ([#2432](https://github.com/azimul-kabir/actua/pull/2432))
+- Added a Hide balances tile for Quick Settings, to hide or show balances from any screen ([#2415](https://github.com/azimul-kabir/actua/pull/2415))
 
 ### Changed
 
@@ -64,6 +65,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Redirects from the Actual server are now followed only within the same server address ([#2383](https://github.com/azimul-kabir/actua/pull/2383))
 - Fixed goal icons being smaller or larger than the amounts beside them, also with large text ([#2397](https://github.com/azimul-kabir/actua/pull/2397))
 - Fixed the 3, 6 and 12 month ranges on the Overview reports leaving out the current month, and Income vs expenses showing months from before your first transaction ([#2414](https://github.com/azimul-kabir/actua/pull/2414))
+- Fixed chart axis labels in Reports showing amounts while balances are hidden ([#2417](https://github.com/azimul-kabir/actua/pull/2417))
 
 ## [3.3.0] - 2026-12-24
 
