@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Category
@@ -140,7 +142,7 @@ fun ChangeAccountGroupDialog(
         onDismissRequest = onDismiss,
         title = { Text("Account group for \"$accountName\"") },
         text = {
-            Column(Modifier.selectableGroup()) {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 options.forEach { (groupId, groupName) ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -192,7 +194,7 @@ private fun RadioOptions(
     disabled: Set<String> = emptySet(),
     onSelect: (String) -> Unit,
 ) {
-    Column(Modifier.selectableGroup()) {
+    Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
         options.forEach { option ->
             val enabled = option !in disabled
             Row(
