@@ -286,6 +286,7 @@ import com.azimulkabir.actua.data.search.SearchKind
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilters
 import com.azimulkabir.actua.ui.settings.ReceiptAccountMappingsScreen
+import com.azimulkabir.actua.ui.settings.TransferDateSync
 import com.azimulkabir.actua.widget.WidgetActions
 import com.azimulkabir.actua.widget.WidgetUpdater
 import androidx.compose.foundation.clickable
@@ -2230,6 +2231,9 @@ fun AppNavigation(
         val dateSettings = DateSettings(
             homeMonthStart, onMonthStartChange, homeHolidays, onHolidaysChange,
             budgetSettings.followsMonthStart, settingsBudgetMonthsChange,
+            if (!repository.isUsingActualBudget) null else TransferDateSync(budgetSettings.syncTransferDate) { enabled ->
+                mutate(R.string.navigation_change_transfer_dates) { repository.setSyncTransferDate(enabled) }
+            },
         )
         val settingsCurrencyCodeChange: (String) -> Unit = { value ->
             displayPreferences.currencyCode = value
@@ -4082,6 +4086,7 @@ fun AppNavigation(
                     onMonthStartChange = dateSettings.onMonthStartChange,
                     budgetFollowsMonthStart = dateSettings.budgetFollowsMonthStart,
                     onBudgetFollowsMonthStartChange = dateSettings.onBudgetFollowsMonthStartChange,
+                    transferDateSync = dateSettings.transferDateSync,
                     holidays = dateSettings.holidays,
                     onHolidaysChange = dateSettings.onHolidaysChange,
                     greetingFigures = greeting.figures,

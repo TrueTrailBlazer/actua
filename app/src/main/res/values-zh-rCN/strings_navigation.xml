@@ -89,6 +89,7 @@
     <string name="navigation_updating_automatic_holds">正在更新自动预留</string>
     <string name="navigation_change_budget_type">更改预算类型</string>
     <string name="navigation_change_budget_months">更改预算月份</string>
+    <string name="navigation_change_transfer_dates">更改转账日期</string>
     <string name="navigation_reopening_account">正在重新开启账户</string>
     <string name="navigation_closing_account">正在关闭账户</string>
     <string name="navigation_force_closing_account">正在强制关闭账户</string>

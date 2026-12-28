@@ -9,6 +9,9 @@ import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.model.asDuplicate
 import com.azimulkabir.actua.model.asTransferDraft
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.UUID
 
@@ -34,6 +37,39 @@ class ActuaRepositoryIncomingTransferTest {
         repository.saveTransaction(incoming.asDuplicate().asTransferDraft())
         val balances = rows().groupBy { it.account }.mapValues { (_, legs) -> legs.sumOf { it.amount } }
         assertEquals(mapOf("checking" to -5_000L, "savings" to 5_000L), balances)
+    }
+
+    /** #2431: the switch under Manage → Transactions & Accounts. */
+    @Test
+    fun changingADateMovesBothSidesOnlyWhileTheSettingIsOn() = withRepository { repository, rows ->
+        repository.saveTransaction(Transaction(
+            id = "", date = "2026-09-10", payee = "", category = "", account = "Checking",
+            amount = -25, cleared = false, amountCents = -2_500, type = Type.TRANSFER, transferAccount = "Savings",
+        ))
+        val ids = rows().map { it.id }
+        fun dates() = ids.map { repository.reportTransactions(listOf(it)).single().date.take(10) }
+        fun move(id: String, date: String) =
+            repository.saveTransaction(repository.reportTransactions(listOf(id)).single().copy(date = date).asTransferDraft())
+        val original = dates()
+
+        assertFalse(repository.syncTransferDate())
+        move(ids[0], "2026-09-12")
+        assertEquals(original[1], dates()[1])
+        assertNotEquals(original[0], dates()[0])
+
+        assertTrue(repository.setSyncTransferDate(true))
+        assertTrue(repository.syncTransferDate())
+        // From either side.
+        ids.forEachIndexed { index, id ->
+            val before = dates()
+            move(id, "2026-09-${15 + index}")
+            val after = dates()
+            assertEquals(after[0], after[1])
+            assertNotEquals(before[0], after[0])
+        }
+
+        assertTrue(repository.setSyncTransferDate(false))
+        assertFalse(repository.syncTransferDate())
     }
 
     private data class Row(val id: String, val account: String, val amount: Long)

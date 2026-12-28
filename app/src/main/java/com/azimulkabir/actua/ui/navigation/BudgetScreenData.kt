@@ -50,6 +50,8 @@ internal data class BudgetSettings(
     val decimalPlaces: Int,
     /** "Budget follows month start day" is on. */
     val followsMonthStart: Boolean = false,
+    /** A transfer date edit moves both sides. */
+    val syncTransferDate: Boolean = false,
 ) {
     companion object {
         val Default = BudgetSettings(ActualBudgetDatabase.BUDGET_TYPE_ENVELOPE, hidesFraction = false, decimalPlaces = 2)
@@ -60,6 +62,7 @@ internal data class BudgetSettings(
             hidesFraction = repository.budgetHidesFraction(),
             decimalPlaces = repository.budgetDecimalPlaces(),
             followsMonthStart = repository.budgetFollowsMonthStart(),
+            syncTransferDate = repository.syncTransferDate(),
         )
     }
 }
