@@ -250,8 +250,20 @@ data class CreditCardCycle(
             paymentsSince: Long,
             liveBalance: Long,
             dueDate: DayDate,
+            earlyPayments: Long = 0L,
         ): StatementDue {
             val statementOwed = maxOf(0L, -statementRawBalance)
+            if (statementOwed == 0L && earlyPayments > 0L) {
+                val settledEarly = maxOf(0L, -(statementRawBalance - earlyPayments))
+                if (settledEarly > 0L) {
+                    return StatementDue(
+                        statementBalance = settledEarly,
+                        paymentsSince = earlyPayments + paymentsSince,
+                        remainingDue = 0L,
+                        dueDate = dueDate,
+                    )
+                }
+            }
             val unpaid = maxOf(0L, statementOwed - paymentsSince)
             val remaining = minOf(unpaid, maxOf(0L, -liveBalance))
             return StatementDue(statementOwed, paymentsSince, remaining, dueDate)

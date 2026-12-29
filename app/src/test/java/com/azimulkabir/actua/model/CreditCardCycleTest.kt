@@ -145,6 +145,38 @@ class CreditCardCycleTest {
         assertEquals(false, due.isPaid)
     }
 
+    @Test fun calculateStatementDueMarksPaidWhenSettledEarlyBeforeStatementCloses() {
+        val due = CreditCardCycle.calculateStatementDue(
+            statementRawBalance = 0L, paymentsSince = 0L, liveBalance = 0L,
+            dueDate = DayDate(2027, 1, 13), earlyPayments = 66_786L,
+        )
+        assertEquals(66_786L, due.statementBalance)
+        assertEquals(66_786L, due.paymentsSince)
+        assertEquals(0L, due.remainingDue)
+        assertEquals(true, due.isPaid)
+    }
+
+    @Test fun calculateStatementDueHandlesSmallOverpaymentOnEarlySettlement() {
+        val due = CreditCardCycle.calculateStatementDue(
+            statementRawBalance = 1L, paymentsSince = 0L, liveBalance = 0L,
+            dueDate = DayDate(2026, 12, 13), earlyPayments = 108_338L,
+        )
+        assertEquals(108_337L, due.statementBalance)
+        assertEquals(108_338L, due.paymentsSince)
+        assertEquals(0L, due.remainingDue)
+        assertEquals(true, due.isPaid)
+    }
+
+    @Test fun calculateStatementDueIgnoresRefundWhenAccountAlreadyInCredit() {
+        val due = CreditCardCycle.calculateStatementDue(
+            statementRawBalance = 10_000L, paymentsSince = 0L, liveBalance = 10_000L,
+            dueDate = DayDate(2027, 1, 13), earlyPayments = 5_000L,
+        )
+        assertEquals(0L, due.statementBalance)
+        assertEquals(0L, due.remainingDue)
+        assertEquals(false, due.isPaid)
+    }
+
     @Test fun dueSummaryFormatsTheDateWithTheGivenFormatter() {
         val cycle = CreditCardCycle(statementDay = 15, dueOffsetDays = 25)
         val today = DayDate(2026, 3, 20)

@@ -603,7 +603,7 @@ class ActuaRepository(context: Context) {
                     db.fetchCreditCardStatementDues(
                         listOf(
                             ActualBudgetDatabase.StatementDueRequest(
-                                card.accountId, cycleRange.end, due, card.balanceCents,
+                                card.accountId, cycleRange.end, due, card.balanceCents, cycleRange.start,
                             ),
                         ),
                     )[card.accountId]?.firstOrNull()
@@ -1442,7 +1442,7 @@ class ActuaRepository(context: Context) {
         // Closed cards are inactive, so only open ones get statement dues (as in Actuali).
         val dues = db.fetchCreditCardStatementDues(cards.filterNot { it.first.closed }.flatMap { (account, config) ->
             CreditCardCycle(config.statementDay, config.paymentDue).statementDueCycles(today).map {
-                ActualBudgetDatabase.StatementDueRequest(account.id, it.end, it.dueDate, account.balanceCents)
+                ActualBudgetDatabase.StatementDueRequest(account.id, it.end, it.dueDate, account.balanceCents, it.start)
             }
         })
         return cards.map { (account, config) ->
