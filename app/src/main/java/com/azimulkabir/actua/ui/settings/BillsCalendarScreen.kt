@@ -136,11 +136,18 @@ fun BillsCalendarScreen(
     var actionItem by remember { mutableStateOf<BillCalendarItem?>(null) }
     var confirmPayItem by remember { mutableStateOf<BillCalendarItem?>(null) }
     var pendingDelete by remember { mutableStateOf<BillCalendarItem?>(null) }
-    val showCardBills = mode == BillsTabMode.CARD_BILLS
-    val loadedItems by produceState<List<BillCalendarItem>?>(null, month, showCardBills, refreshKey) {
+    val loadedItems by produceState<List<BillCalendarItem>?>(null, month, mode, refreshKey) {
         value = null
         value = withContext(Dispatchers.IO) {
-            loadItems(month.year, month.month, showCardBills)
+            when (mode) {
+                BillsTabMode.PAYABLE -> {
+                    val scheduled = loadItems(month.year, month.month, false)
+                    val cards = loadItems(month.year, month.month, true)
+                    BillsCalendarEngine.mergePayableItems(scheduled, cards)
+                }
+                BillsTabMode.RECURRING -> loadItems(month.year, month.month, false)
+                BillsTabMode.CARD_BILLS -> loadItems(month.year, month.month, true)
+            }
         }
     }
     val items = loadedItems.orEmpty()
@@ -295,12 +302,13 @@ fun BillsCalendarScreen(
                                 },
                                 onLongClick = { actionItem = item },
                                 onTogglePaid = {
-                                    if (item.scheduleId != null && item.isCurrentOccurrence &&
-                                        item.status != ScheduleStatus.PAID && item.status != ScheduleStatus.COMPLETED
-                                    ) {
-                                        confirmPayItem = item
-                                    } else {
-                                        actionItem = item
+                                    when {
+                                        item.isCreditCard -> onConfigureCards()
+                                        item.scheduleId != null && item.isCurrentOccurrence &&
+                                            item.status != ScheduleStatus.PAID && item.status != ScheduleStatus.COMPLETED -> {
+                                            confirmPayItem = item
+                                        }
+                                        else -> actionItem = item
                                     }
                                 },
                             )

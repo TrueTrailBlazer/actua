@@ -175,6 +175,24 @@ class BillsCalendarEngineTest {
         assertEquals(listOf("paid"), paidSections.single().items.map(BillCalendarItem::id))
     }
 
+    @Test fun mergePayableItemsIncludesCardBillsAndAvoidsDuplicateCardSchedule() {
+        val scheduled = listOf(
+            item("agua", 11, -25_000, ScheduleStatus.UPCOMING).copy(accountName = "Mercado Pago"),
+            item("nubank_placeholder", 13, -1_000, ScheduleStatus.UPCOMING).copy(accountName = "Nubank (Crédito)"),
+        )
+        val cards = listOf(
+            item("cc_nubank", 13, -53_131, ScheduleStatus.UPCOMING).copy(accountName = "Nubank (Crédito)", isCreditCard = true),
+            item("cc_picpay", 15, 0, ScheduleStatus.PAID).copy(accountName = "Picpay (Crédito)", isCreditCard = true),
+        )
+
+        val merged = BillsCalendarEngine.mergePayableItems(scheduled, cards)
+        assertEquals(listOf("agua", "cc_nubank"), merged.map(BillCalendarItem::id))
+
+        val summary = BillsCalendarEngine.summarizePayable(merged)
+        assertEquals(78_131, summary.totalCents)
+        assertEquals(2, summary.totalCount)
+    }
+
     @Test fun aWeekendSkippingBillIsDrawnOnTheDayTheWeekendDaysGive() {
         // The 25th skips weekends "before"; Apr 25 2026 is a Saturday, so Actual stores Friday the 24th.
         val salary = schedule(

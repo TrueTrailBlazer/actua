@@ -203,6 +203,22 @@ object BillsCalendarEngine {
     fun payableExpenses(items: List<BillCalendarItem>): List<BillCalendarItem> =
         items.filter { it.amountCents < 0L }
 
+    fun mergePayableItems(
+        scheduled: List<BillCalendarItem>,
+        cardBills: List<BillCalendarItem>,
+    ): List<BillCalendarItem> {
+        val activeCards = cardBills.filter { it.amountCents < 0L }
+        val activeCardAccounts = activeCards
+            .mapNotNull { it.accountName?.trim()?.lowercase() }
+            .toSet()
+        val dedupedScheduled = scheduled.filterNot { item ->
+            !item.isCreditCard &&
+                item.accountName?.trim()?.lowercase() in activeCardAccounts
+        }
+        return (dedupedScheduled + activeCards)
+            .sortedWith(compareBy(BillCalendarItem::date, BillCalendarItem::title))
+    }
+
     fun summarizePayable(items: List<BillCalendarItem>): PayableSummary {
         val expenses = payableExpenses(items)
         var pending = 0L
