@@ -590,7 +590,38 @@ class ActuaRepository(context: Context) {
         cardBills: Boolean,
         nonWorkingDays: com.azimulkabir.actua.data.home.NonWorkingDays = com.azimulkabir.actua.data.home.NonWorkingDays(),
     ): List<BillCalendarItem> {
-        if (cardBills) return BillsCalendarEngine.itemsForCreditCards(creditCards(), year, month)
+        if (cardBills) {
+            val db = actualDatabase ?: return emptyList()
+            val today = DayDate.today()
+            val enrichedCards = creditCards().map { card ->
+                val due = card.cycle.upcomingDueDate(DayDate(year, month, 1))
+                if (due.year != year || due.month != month) return@map card
+                val existingDues = card.statementDues.orEmpty()
+                if (existingDues.any { it.dueDate == due }) return@map card
+                val cycleRange = card.cycle.statementCycleForDueDate(due) ?: return@map card
+                val computedDue = if (cycleRange.start <= today) {
+                    db.fetchCreditCardStatementDues(
+                        listOf(
+                            ActualBudgetDatabase.StatementDueRequest(
+                                card.accountId, cycleRange.end, due, card.balanceCents,
+                            ),
+                        ),
+                    )[card.accountId]?.firstOrNull()
+                } else {
+                    val spend = db.fetchAccountSpend(
+                        card.accountId, cycleRange.start.yyyymmdd, cycleRange.end.yyyymmdd,
+                    )
+                    CreditCardCycle.StatementDue(
+                        statementBalance = spend,
+                        paymentsSince = 0L,
+                        remainingDue = spend,
+                        dueDate = due,
+                    )
+                }
+                if (computedDue != null) card.copy(statementDues = existingDues + computedDue) else card
+            }
+            return BillsCalendarEngine.itemsForCreditCards(enrichedCards, year, month, today)
+        }
         val database = actualDatabase ?: return emptyList()
         val schedules = schedules(nonWorkingDays = nonWorkingDays)
         val categoryNames = database.fetchCategoryGroups().flatMap { it.categories }.associate { it.id to it.name }

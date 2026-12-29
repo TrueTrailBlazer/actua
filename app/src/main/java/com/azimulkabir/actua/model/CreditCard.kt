@@ -171,6 +171,16 @@ data class CreditCardCycle(
         return recentStatementCycles(today).reversed()
     }
 
+    /** The billing cycle whose payment is due on [dueDate], or null if [dueDate] does not match this cycle. */
+    fun statementCycleForDueDate(dueDate: DayDate): StatementCycle? {
+        val end = (-2..0).map { offset ->
+            val month = dueDate.addingMonths(offset)
+            DayDate(month.year, month.month, minOf(statementDay, DayDate.lastDay(month.year, month.month)))
+        }.firstOrNull { dueDate(it) == dueDate } ?: return null
+        val start = previousStatementDate(end).addingDays(1)
+        return StatementCycle(start, end, dueDate)
+    }
+
     /** A closed billing cycle's date range and the payment due date for its statement. */
     data class StatementCycle(val start: DayDate, val end: DayDate, val dueDate: DayDate)
 

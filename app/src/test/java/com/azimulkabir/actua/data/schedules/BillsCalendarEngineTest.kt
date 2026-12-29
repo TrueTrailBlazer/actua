@@ -193,6 +193,35 @@ class BillsCalendarEngineTest {
         assertEquals(2, summary.totalCount)
     }
 
+    @Test fun creditCardBillsUsePerCycleAmountsInsteadOfRepeatingTotalBalance() {
+        val dayOfMonthCycle = CreditCardCycle(statementDay = 6, paymentDue = CreditCardCycle.PaymentDue.DayOfMonth(13))
+        val febCycle = dayOfMonthCycle.statementCycleForDueDate(DayDate(2027, 2, 13))!!
+        assertEquals(DayDate(2027, 1, 7), febCycle.start)
+        assertEquals(DayDate(2027, 2, 6), febCycle.end)
+
+        val offsetCycle = CreditCardCycle(statementDay = 15, paymentDue = CreditCardCycle.PaymentDue.DaysAfter(25))
+        val aprCycle = offsetCycle.statementCycleForDueDate(DayDate(2026, 4, 9))!!
+        assertEquals(DayDate(2026, 2, 16), aprCycle.start)
+        assertEquals(DayDate(2026, 3, 15), aprCycle.end)
+
+        val dues = listOf(
+            CreditCardCycle.StatementDue(38_575L, 0L, 38_575L, DayDate(2027, 2, 13)),
+            CreditCardCycle.StatementDue(14_556L, 0L, 14_556L, DayDate(2027, 3, 13)),
+            CreditCardCycle.StatementDue(0L, 0L, 0L, DayDate(2027, 4, 13)),
+        )
+        val card = CreditCardStatus(
+            "nu", "Nubank (Crédito)", -53_131L,
+            CreditCardConfig(statementDay = 6, dueDay = 13),
+            0L, null, false, dues,
+        )
+        val feb = BillsCalendarEngine.itemsForCreditCards(listOf(card), 2027, 2, DayDate(2026, 12, 29)).single()
+        val mar = BillsCalendarEngine.itemsForCreditCards(listOf(card), 2027, 3, DayDate(2026, 12, 29)).single()
+        val apr = BillsCalendarEngine.itemsForCreditCards(listOf(card), 2027, 4, DayDate(2026, 12, 29)).single()
+        assertEquals(-38_575L, feb.amountCents)
+        assertEquals(-14_556L, mar.amountCents)
+        assertEquals(0L, apr.amountCents)
+    }
+
     @Test fun aWeekendSkippingBillIsDrawnOnTheDayTheWeekendDaysGive() {
         // The 25th skips weekends "before"; Apr 25 2026 is a Saturday, so Actual stores Friday the 24th.
         val salary = schedule(
