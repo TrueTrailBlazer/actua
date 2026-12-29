@@ -9,8 +9,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
@@ -44,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import com.azimulkabir.actua.ui.components.ActuaTopBarButton
@@ -63,7 +67,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -81,6 +87,9 @@ import com.azimulkabir.actua.data.schedules.BillFilter
 import com.azimulkabir.actua.data.schedules.BillsCalendarEngine
 import com.azimulkabir.actua.data.schedules.BillsTabMode
 import com.azimulkabir.actua.data.schedules.DayDate
+import com.azimulkabir.actua.data.schedules.PayableFilter
+import com.azimulkabir.actua.data.schedules.PayableGroupKind
+import com.azimulkabir.actua.data.schedules.PayableSummary
 import com.azimulkabir.actua.data.schedules.ScheduleStatus
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaSheetAction
@@ -119,20 +128,25 @@ fun BillsCalendarScreen(
     val locale = LocalConfiguration.current.locales[0]
     val today = remember { DayDate.today() }
     var month by remember { mutableStateOf(DayDate(today.year, today.month, 1)) }
-    var mode by remember { mutableStateOf(BillsTabMode.RECURRING) }
+    var mode by remember { mutableStateOf(BillsTabMode.PAYABLE) }
     var filter by remember { mutableStateOf(BillFilter.ALL) }
+    var payableFilter by remember { mutableStateOf(PayableFilter.ALL) }
     var selectedDate by remember { mutableStateOf<DayDate?>(null) }
     var showCalendar by rememberSaveable { mutableStateOf(true) }
     var actionItem by remember { mutableStateOf<BillCalendarItem?>(null) }
+    var confirmPayItem by remember { mutableStateOf<BillCalendarItem?>(null) }
     var pendingDelete by remember { mutableStateOf<BillCalendarItem?>(null) }
-    val loadedItems by produceState<List<BillCalendarItem>?>(null, month, mode, refreshKey) {
+    val showCardBills = mode == BillsTabMode.CARD_BILLS
+    val loadedItems by produceState<List<BillCalendarItem>?>(null, month, showCardBills, refreshKey) {
         value = null
         value = withContext(Dispatchers.IO) {
-            loadItems(month.year, month.month, mode == BillsTabMode.CARD_BILLS)
+            loadItems(month.year, month.month, showCardBills)
         }
     }
     val items = loadedItems.orEmpty()
     val summary = BillsCalendarEngine.summarize(items)
+    val payableSummary = BillsCalendarEngine.summarizePayable(items)
+    val payableSections = BillsCalendarEngine.groupPayable(items, payableFilter, today)
     val visible = BillsCalendarEngine.filter(items, filter, selectedDate)
 
     if (onBack != null) PageBackHandler(onBack = onBack)
@@ -141,27 +155,36 @@ fun BillsCalendarScreen(
         modifier = modifier,
         onBack = onBack,
         actions = {
-            ActuaTopBarButton(
-                onClick = { showCalendar = !showCalendar },
-                position = GroupPosition.First,
-            ) {
-                Icon(
-                    if (showCalendar) Icons.Filled.CalendarMonth else Icons.Outlined.CalendarMonth,
-                    contentDescription = stringResource(
-                        if (showCalendar) R.string.fs_hide_calendar else R.string.fs_show_calendar,
-                    ),
-                    tint = if (showCalendar) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            ActuaTopBarButton(
-                onClick = if (mode == BillsTabMode.RECURRING) onAddSchedule else onConfigureCards,
-                position = GroupPosition.Last,
-            ) {
-                Icon(
-                    Icons.Outlined.Add,
-                    if (mode == BillsTabMode.RECURRING) stringResource(R.string.fs_add_schedule)
-                    else stringResource(R.string.fs_configure_cards),
-                )
+            if (mode == BillsTabMode.PAYABLE) {
+                ActuaTopBarButton(
+                    onClick = onAddSchedule,
+                    position = GroupPosition.Only,
+                ) {
+                    Icon(Icons.Outlined.Add, stringResource(R.string.fs_add_schedule))
+                }
+            } else {
+                ActuaTopBarButton(
+                    onClick = { showCalendar = !showCalendar },
+                    position = GroupPosition.First,
+                ) {
+                    Icon(
+                        if (showCalendar) Icons.Filled.CalendarMonth else Icons.Outlined.CalendarMonth,
+                        contentDescription = stringResource(
+                            if (showCalendar) R.string.fs_hide_calendar else R.string.fs_show_calendar,
+                        ),
+                        tint = if (showCalendar) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                ActuaTopBarButton(
+                    onClick = if (mode == BillsTabMode.RECURRING) onAddSchedule else onConfigureCards,
+                    position = GroupPosition.Last,
+                ) {
+                    Icon(
+                        Icons.Outlined.Add,
+                        if (mode == BillsTabMode.RECURRING) stringResource(R.string.fs_add_schedule)
+                        else stringResource(R.string.fs_configure_cards),
+                    )
+                }
             }
         },
     ) {
@@ -173,7 +196,11 @@ fun BillsCalendarScreen(
             ActuaChoiceGroup(
                 options = BillsTabMode.entries.map { tab ->
                     tab to stringResource(
-                        if (tab == BillsTabMode.RECURRING) R.string.fs_recurring else R.string.fs_card_bills,
+                        when (tab) {
+                            BillsTabMode.PAYABLE -> R.string.fs_payable
+                            BillsTabMode.RECURRING -> R.string.fs_calendar_tab
+                            BillsTabMode.CARD_BILLS -> R.string.fs_card_bills_short
+                        },
                     )
                 },
                 selected = mode,
@@ -191,8 +218,10 @@ fun BillsCalendarScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
-                if (summary.totalCount > 0) Text(
-                    stringResource(R.string.fs_paid_count, summary.clearedCount, summary.totalCount),
+                val clearedCount = if (mode == BillsTabMode.PAYABLE) payableSummary.paidCount else summary.clearedCount
+                val totalCount = if (mode == BillsTabMode.PAYABLE) payableSummary.totalCount else summary.totalCount
+                if (totalCount > 0) Text(
+                    stringResource(R.string.fs_paid_count, clearedCount, totalCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -201,98 +230,189 @@ fun BillsCalendarScreen(
                 }
             }
 
-            AnimatedVisibility(
-                visible = showCalendar,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
-                SlidingMonth(month) { shownMonth ->
-                    BillsCalendarGrid(
-                        year = shownMonth.year,
-                        month = shownMonth.month,
-                        today = today,
-                        selectedDate = selectedDate,
-                        items = items,
-                        onSelect = { selectedDate = if (selectedDate == it) null else it },
-                    )
-                }
-            }
+            if (mode == BillsTabMode.PAYABLE) {
+                PayableSummaryCard(summary = payableSummary, hideDecimalPlaces = hideDecimalPlaces)
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SummaryMetric(stringResource(R.string.fs_filter_upcoming), summary.upcomingCents,
-                    MaterialTheme.colorScheme.primary, hideDecimalPlaces, Modifier.weight(1f))
-                SummaryMetric(stringResource(R.string.fs_overdue), summary.overdueCents,
-                    MaterialTheme.colorScheme.error, hideDecimalPlaces, Modifier.weight(1f))
-                SummaryMetric(stringResource(R.string.fs_filter_paid), summary.paidCents,
-                    MaterialTheme.colorScheme.success, hideDecimalPlaces, Modifier.weight(1f))
-            }
-
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                BillFilter.entries.forEach { option ->
-                    FilterChip(
-                        selected = filter == option,
-                        onClick = { filter = option },
-                        label = { Text(billFilterLabel(option)) },
-                    )
-                }
-                selectedDate?.let { day ->
-                    FilterChip(selected = true, onClick = { selectedDate = null }, label = {
-                        Text(stringResource(R.string.fs_day_filter, day.day))
-                    })
-                }
-            }
-
-            if (loadedItems == null) {
-                Box(Modifier.fillMaxWidth().padding(36.dp), contentAlignment = Alignment.Center) {
-                    ActuaLoading()
-                }
-            } else if (visible.isEmpty()) {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth(),
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(
-                        Modifier.padding(28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (isExpressive()) EmptyStateArt(Icons.Outlined.EventAvailable)
-                        else Icon(Icons.Outlined.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            stringResource(
-                                if (mode == BillsTabMode.RECURRING) R.string.fs_no_schedules_due
-                                else R.string.fs_no_card_bills_due,
-                            ),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            stringResource(
-                                if (selectedDate != null) R.string.fs_nothing_scheduled_date
-                                else R.string.fs_no_filter_matches,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                    PayableFilter.entries.forEach { option ->
+                        val label = when (option) {
+                            PayableFilter.ALL -> stringResource(R.string.fs_payable_all_count, payableSummary.totalCount)
+                            PayableFilter.PENDING -> stringResource(R.string.fs_payable_pending_count, payableSummary.pendingCount)
+                            PayableFilter.PAID -> stringResource(R.string.fs_payable_paid_count, payableSummary.paidCount)
+                        }
+                        FilterChip(
+                            selected = payableFilter == option,
+                            onClick = { payableFilter = option },
+                            label = { Text(label) },
                         )
                     }
                 }
-            } else BillList(visible) { item ->
-                BillRow(
-                    item = item,
-                    today = today,
-                    hideDecimalPlaces = hideDecimalPlaces,
-                    onClick = {
-                        if (item.isCreditCard) onConfigureCards()
-                        else item.scheduleId?.let(onEditSchedule)
-                    },
-                    onLongClick = { actionItem = item },
-                )
+
+                if (loadedItems == null) {
+                    Box(Modifier.fillMaxWidth().padding(36.dp), contentAlignment = Alignment.Center) {
+                        ActuaLoading()
+                    }
+                } else if (payableSections.isEmpty()) {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            Modifier.padding(28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (isExpressive()) EmptyStateArt(Icons.Outlined.EventAvailable)
+                            else Icon(Icons.Outlined.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.fs_no_schedules_due), fontWeight = FontWeight.SemiBold)
+                            Text(
+                                stringResource(R.string.fs_no_filter_matches),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                } else {
+                    payableSections.forEach { section ->
+                        PayableSectionHeader(
+                            kind = section.kind,
+                            totalCents = section.totalCents,
+                            hideDecimalPlaces = hideDecimalPlaces,
+                        )
+                        BillList(section.items) { item ->
+                            PayableBillRow(
+                                item = item,
+                                today = today,
+                                hideDecimalPlaces = hideDecimalPlaces,
+                                onClick = {
+                                    if (item.isCreditCard) onConfigureCards()
+                                    else item.scheduleId?.let(onEditSchedule)
+                                },
+                                onLongClick = { actionItem = item },
+                                onTogglePaid = {
+                                    if (item.scheduleId != null && item.isCurrentOccurrence &&
+                                        item.status != ScheduleStatus.PAID && item.status != ScheduleStatus.COMPLETED
+                                    ) {
+                                        confirmPayItem = item
+                                    } else {
+                                        actionItem = item
+                                    }
+                                },
+                            )
+                        }
+                    }
+                }
+            } else {
+                AnimatedVisibility(
+                    visible = showCalendar,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut(),
+                ) {
+                    SlidingMonth(month) { shownMonth ->
+                        BillsCalendarGrid(
+                            year = shownMonth.year,
+                            month = shownMonth.month,
+                            today = today,
+                            selectedDate = selectedDate,
+                            items = items,
+                            onSelect = { selectedDate = if (selectedDate == it) null else it },
+                        )
+                    }
+                }
+
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SummaryMetric(stringResource(R.string.fs_filter_upcoming), summary.upcomingCents,
+                        MaterialTheme.colorScheme.primary, hideDecimalPlaces, Modifier.weight(1f))
+                    SummaryMetric(stringResource(R.string.fs_overdue), summary.overdueCents,
+                        MaterialTheme.colorScheme.error, hideDecimalPlaces, Modifier.weight(1f))
+                    SummaryMetric(stringResource(R.string.fs_filter_paid), summary.paidCents,
+                        MaterialTheme.colorScheme.success, hideDecimalPlaces, Modifier.weight(1f))
+                }
+
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    BillFilter.entries.forEach { option ->
+                        FilterChip(
+                            selected = filter == option,
+                            onClick = { filter = option },
+                            label = { Text(billFilterLabel(option)) },
+                        )
+                    }
+                    selectedDate?.let { day ->
+                        FilterChip(selected = true, onClick = { selectedDate = null }, label = {
+                            Text(stringResource(R.string.fs_day_filter, day.day))
+                        })
+                    }
+                }
+
+                if (loadedItems == null) {
+                    Box(Modifier.fillMaxWidth().padding(36.dp), contentAlignment = Alignment.Center) {
+                        ActuaLoading()
+                    }
+                } else if (visible.isEmpty()) {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            Modifier.padding(28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (isExpressive()) EmptyStateArt(Icons.Outlined.EventAvailable)
+                            else Icon(Icons.Outlined.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stringResource(
+                                    if (mode == BillsTabMode.RECURRING) R.string.fs_no_schedules_due
+                                    else R.string.fs_no_card_bills_due,
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                stringResource(
+                                    if (selectedDate != null) R.string.fs_nothing_scheduled_date
+                                    else R.string.fs_no_filter_matches,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                } else BillList(visible) { item ->
+                    BillRow(
+                        item = item,
+                        today = today,
+                        hideDecimalPlaces = hideDecimalPlaces,
+                        onClick = {
+                            if (item.isCreditCard) onConfigureCards()
+                            else item.scheduleId?.let(onEditSchedule)
+                        },
+                        onLongClick = { actionItem = item },
+                    )
+                }
             }
         }
+    }
+
+    confirmPayItem?.let { item ->
+        PayableMarkPaidSheet(
+            item = item,
+            hideDecimalPlaces = hideDecimalPlaces,
+            onDismiss = { confirmPayItem = null },
+            onPost = { todayOnly ->
+                confirmPayItem = null
+                item.scheduleId?.let { onPost(it, todayOnly) }
+            },
+        )
     }
 
     actionItem?.let { item ->
@@ -563,6 +683,347 @@ private fun BillActionsSheet(
                     ActuaSheetAction(stringResource(R.string.fs_delete_schedule), icon = Icons.Outlined.DeleteOutline, destructive = true,
                         onClick = onDelete)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PayableSummaryCard(summary: PayableSummary, hideDecimalPlaces: Boolean) {
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        stringResource(R.string.fs_payable_total_month),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                    )
+                    if (isExpressive()) {
+                        RollingAmountText(
+                            formatMoneyCents(summary.totalCents, hideDecimalPlaces),
+                            MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                            MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    } else {
+                        Text(
+                            formatMoneyCents(summary.totalCents, hideDecimalPlaces),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.2f),
+                ) {
+                    Text(
+                        stringResource(R.string.fs_payable_bills_count, summary.totalCount),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    )
+                }
+            }
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PayableMetricBox(
+                    label = stringResource(R.string.fs_payable_pending_count, summary.pendingCount),
+                    cents = summary.pendingCents,
+                    dotColor = MaterialTheme.colorScheme.tertiary,
+                    hideDecimalPlaces = hideDecimalPlaces,
+                    modifier = Modifier.weight(1f),
+                )
+                PayableMetricBox(
+                    label = stringResource(R.string.fs_payable_paid_count, summary.paidCount),
+                    cents = summary.paidCents,
+                    dotColor = MaterialTheme.colorScheme.success,
+                    hideDecimalPlaces = hideDecimalPlaces,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.fs_payable_progress),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+                    )
+                    Text(
+                        stringResource(R.string.fs_payable_settled_percent, summary.progressPercent),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { summary.progressFraction },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(999.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.16f),
+                    strokeCap = StrokeCap.Round,
+                )
+                Text(
+                    if (summary.pendingCents <= 0L && summary.totalCount > 0) {
+                        stringResource(R.string.fs_payable_all_settled_caption)
+                    } else {
+                        stringResource(
+                            R.string.fs_payable_remaining_caption,
+                            formatMoneyCents(summary.pendingCents, hideDecimalPlaces),
+                        )
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PayableMetricBox(
+    label: String,
+    cents: Long,
+    dotColor: Color,
+    hideDecimalPlaces: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.18f),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Spacer(Modifier.size(7.dp).background(dotColor, CircleShape))
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                formatMoneyCents(cents, hideDecimalPlaces),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PayableSectionHeader(
+    kind: PayableGroupKind,
+    totalCents: Long,
+    hideDecimalPlaces: Boolean,
+) {
+    val accent = when (kind) {
+        PayableGroupKind.OVERDUE -> MaterialTheme.colorScheme.error
+        PayableGroupKind.THIS_WEEK -> MaterialTheme.colorScheme.tertiary
+        PayableGroupKind.LATER -> MaterialTheme.colorScheme.onSurfaceVariant
+        PayableGroupKind.PAID -> MaterialTheme.colorScheme.success
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(top = 4.dp, start = 2.dp, end = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(
+                when (kind) {
+                    PayableGroupKind.OVERDUE -> R.string.fs_payable_group_overdue
+                    PayableGroupKind.THIS_WEEK -> R.string.fs_payable_group_this_week
+                    PayableGroupKind.LATER -> R.string.fs_payable_group_later
+                    PayableGroupKind.PAID -> R.string.fs_payable_group_paid
+                },
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = accent,
+        )
+        Text(
+            formatMoneyCents(totalCents, hideDecimalPlaces),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = accent,
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PayableBillRow(
+    item: BillCalendarItem,
+    today: DayDate,
+    hideDecimalPlaces: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onTogglePaid: () -> Unit,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val isPaid = item.status == ScheduleStatus.PAID || item.status == ScheduleStatus.COMPLETED
+    val isOverdue = !isPaid && (item.status == ScheduleStatus.MISSED || item.date < today)
+    val badgeColor = when {
+        isPaid -> MaterialTheme.colorScheme.success
+        isOverdue -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.tertiary
+    }
+    val badgeText = stringResource(
+        when {
+            isPaid -> R.string.fs_payable_status_paid
+            isOverdue -> R.string.fs_payable_status_overdue
+            else -> R.string.fs_payable_status_pending
+        },
+    )
+    val shortDate = "${item.date.day.toString().padStart(2, '0')} ${Month.of(item.date.month).getDisplayName(TextStyle.SHORT, locale)}"
+
+    Row(
+        Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = badgeColor.copy(alpha = 0.14f),
+            modifier = Modifier.size(38.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    when {
+                        isPaid -> Icons.Outlined.Check
+                        item.isCreditCard -> Icons.Outlined.CreditCard
+                        else -> Icons.Outlined.Repeat
+                    },
+                    contentDescription = null,
+                    tint = badgeColor,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                item.title,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = if (isPaid) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    stringResource(R.string.fs_payable_due_on, shortDate),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = badgeColor.copy(alpha = 0.14f),
+                ) {
+                    Text(
+                        badgeText,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = badgeColor,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
+            item.accountName?.let { acc ->
+                Text(
+                    acc,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                formatMoneyCents(item.amountCents, hideDecimalPlaces),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = if (isPaid) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.danger,
+            )
+        }
+        Surface(
+            shape = CircleShape,
+            color = if (isPaid) MaterialTheme.colorScheme.success else Color.Transparent,
+            border = if (isPaid) null else BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onTogglePaid),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (isPaid) {
+                    Icon(
+                        Icons.Outlined.Check,
+                        contentDescription = stringResource(R.string.fs_payable_status_paid),
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PayableMarkPaidSheet(
+    item: BillCalendarItem,
+    hideDecimalPlaces: Boolean,
+    onDismiss: () -> Unit,
+    onPost: (Boolean) -> Unit,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val shortDate = "${item.date.day.toString().padStart(2, '0')} ${Month.of(item.date.month).getDisplayName(TextStyle.SHORT, locale)}"
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        ActuaSheetContent {
+            ActuaSheetTitle(stringResource(R.string.fs_payable_mark_paid_title))
+            Text(
+                "${item.title} · ${formatMoneyCents(item.amountCents, hideDecimalPlaces)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+            ActuaSheetCard {
+                ActuaSheetAction(
+                    stringResource(R.string.fs_post_transaction_today),
+                    icon = Icons.Outlined.EventAvailable,
+                    onClick = { onPost(true) },
+                )
+                ActuaCardDivider()
+                ActuaSheetAction(
+                    stringResource(R.string.fs_payable_post_scheduled, shortDate),
+                    icon = Icons.Outlined.Check,
+                    onClick = { onPost(false) },
+                )
             }
         }
     }

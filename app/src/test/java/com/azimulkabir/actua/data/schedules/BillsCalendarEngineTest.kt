@@ -128,6 +128,53 @@ class BillsCalendarEngineTest {
         assertEquals(6, summary.totalCount)
     }
 
+    @Test fun payableSummaryExcludesIncomeAndComputesProgress() {
+        val items = listOf(
+            item("bill_1", 11, -30_000, ScheduleStatus.UPCOMING),
+            item("bill_2", 12, -20_000, ScheduleStatus.MISSED),
+            item("bill_3", 5, -50_000, ScheduleStatus.PAID),
+            item("income", 24, 168_200, ScheduleStatus.UPCOMING),
+        )
+
+        val summary = BillsCalendarEngine.summarizePayable(items)
+
+        assertEquals(100_000, summary.totalCents)
+        assertEquals(50_000, summary.pendingCents)
+        assertEquals(50_000, summary.paidCents)
+        assertEquals(3, summary.totalCount)
+        assertEquals(2, summary.pendingCount)
+        assertEquals(1, summary.paidCount)
+        assertEquals(50, summary.progressPercent)
+    }
+
+    @Test fun groupPayableSeparatesOverdueThisWeekLaterAndPaid() {
+        // today is 2026-09-10
+        val items = listOf(
+            item("late", 8, -10_000, ScheduleStatus.MISSED),
+            item("week", 15, -25_000, ScheduleStatus.UPCOMING),
+            item("later", 28, -40_000, ScheduleStatus.UPCOMING),
+            item("paid", 5, -15_000, ScheduleStatus.PAID),
+            item("income", 12, 100_000, ScheduleStatus.UPCOMING),
+        )
+
+        val allSections = BillsCalendarEngine.groupPayable(items, PayableFilter.ALL, today)
+        assertEquals(
+            listOf(PayableGroupKind.OVERDUE, PayableGroupKind.THIS_WEEK, PayableGroupKind.LATER, PayableGroupKind.PAID),
+            allSections.map(PayableSection::kind),
+        )
+        assertEquals(listOf(10_000L, 25_000L, 40_000L, 15_000L), allSections.map(PayableSection::totalCents))
+
+        val pendingSections = BillsCalendarEngine.groupPayable(items, PayableFilter.PENDING, today)
+        assertEquals(
+            listOf(PayableGroupKind.OVERDUE, PayableGroupKind.THIS_WEEK, PayableGroupKind.LATER),
+            pendingSections.map(PayableSection::kind),
+        )
+
+        val paidSections = BillsCalendarEngine.groupPayable(items, PayableFilter.PAID, today)
+        assertEquals(listOf(PayableGroupKind.PAID), paidSections.map(PayableSection::kind))
+        assertEquals(listOf("paid"), paidSections.single().items.map(BillCalendarItem::id))
+    }
+
     @Test fun aWeekendSkippingBillIsDrawnOnTheDayTheWeekendDaysGive() {
         // The 25th skips weekends "before"; Apr 25 2026 is a Saturday, so Actual stores Friday the 24th.
         val salary = schedule(

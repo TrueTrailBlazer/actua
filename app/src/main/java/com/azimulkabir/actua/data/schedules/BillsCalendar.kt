@@ -5,7 +5,34 @@ import com.azimulkabir.actua.model.CreditCardStatus
 import kotlin.math.abs
 
 enum class BillFilter { ALL, UPCOMING, OVERDUE, PAID }
-enum class BillsTabMode { RECURRING, CARD_BILLS }
+enum class BillsTabMode { PAYABLE, RECURRING, CARD_BILLS }
+enum class PayableFilter { ALL, PENDING, PAID }
+enum class PayableGroupKind { OVERDUE, THIS_WEEK, LATER, PAID }
+
+data class PayableSummary(
+    val totalCents: Long,
+    val pendingCents: Long,
+    val paidCents: Long,
+    val totalCount: Int,
+    val pendingCount: Int,
+    val paidCount: Int,
+) {
+    val progressFraction: Float
+        get() = if (totalCents <= 0L) {
+            if (totalCount > 0 && paidCount == totalCount) 1f else 0f
+        } else {
+            (paidCents.toFloat() / totalCents.toFloat()).coerceIn(0f, 1f)
+        }
+
+    val progressPercent: Int
+        get() = (progressFraction * 100f).toInt().coerceIn(0, 100)
+}
+
+data class PayableSection(
+    val kind: PayableGroupKind,
+    val items: List<BillCalendarItem>,
+    val totalCents: Long,
+)
 
 data class BillCalendarItem(
     val id: String,
@@ -172,6 +199,70 @@ object BillsCalendarEngine {
                 BillFilter.PAID -> item.status in setOf(ScheduleStatus.PAID, ScheduleStatus.COMPLETED)
             }
         }
+
+    fun payableExpenses(items: List<BillCalendarItem>): List<BillCalendarItem> =
+        items.filter { it.amountCents < 0L }
+
+    fun summarizePayable(items: List<BillCalendarItem>): PayableSummary {
+        val expenses = payableExpenses(items)
+        var pending = 0L
+        var paid = 0L
+        var pendingCount = 0
+        var paidCount = 0
+        expenses.forEach { item ->
+            val value = abs(item.amountCents)
+            if (item.status == ScheduleStatus.PAID || item.status == ScheduleStatus.COMPLETED) {
+                paid += value
+                paidCount++
+            } else {
+                pending += value
+                pendingCount++
+            }
+        }
+        return PayableSummary(
+            totalCents = pending + paid,
+            pendingCents = pending,
+            paidCents = paid,
+            totalCount = expenses.size,
+            pendingCount = pendingCount,
+            paidCount = paidCount,
+        )
+    }
+
+    fun groupPayable(
+        items: List<BillCalendarItem>,
+        filter: PayableFilter,
+        today: DayDate = DayDate.today(),
+    ): List<PayableSection> {
+        val expenses = payableExpenses(items)
+        val filtered = when (filter) {
+            PayableFilter.ALL -> expenses
+            PayableFilter.PENDING -> expenses.filterNot {
+                it.status == ScheduleStatus.PAID || it.status == ScheduleStatus.COMPLETED
+            }
+            PayableFilter.PAID -> expenses.filter {
+                it.status == ScheduleStatus.PAID || it.status == ScheduleStatus.COMPLETED
+            }
+        }
+        val overdue = mutableListOf<BillCalendarItem>()
+        val thisWeek = mutableListOf<BillCalendarItem>()
+        val later = mutableListOf<BillCalendarItem>()
+        val paid = mutableListOf<BillCalendarItem>()
+        filtered.sortedWith(compareBy(BillCalendarItem::date, BillCalendarItem::title)).forEach { item ->
+            when {
+                item.status == ScheduleStatus.PAID || item.status == ScheduleStatus.COMPLETED -> paid += item
+                item.status == ScheduleStatus.MISSED || item.date < today -> overdue += item
+                today.daysUntil(item.date) <= 7 -> thisWeek += item
+                else -> later += item
+            }
+        }
+        return buildList {
+            if (overdue.isNotEmpty()) add(PayableSection(PayableGroupKind.OVERDUE, overdue, overdue.sumOf { abs(it.amountCents) }))
+            if (thisWeek.isNotEmpty()) add(PayableSection(PayableGroupKind.THIS_WEEK, thisWeek, thisWeek.sumOf { abs(it.amountCents) }))
+            if (later.isNotEmpty()) add(PayableSection(PayableGroupKind.LATER, later, later.sumOf { abs(it.amountCents) }))
+            if (paid.isNotEmpty()) add(PayableSection(PayableGroupKind.PAID, paid, paid.sumOf { abs(it.amountCents) }))
+        }
+    }
 
     private fun item(
         listItem: ScheduleListItem,
